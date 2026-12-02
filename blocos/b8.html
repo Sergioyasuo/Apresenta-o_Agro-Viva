@@ -7,54 +7,85 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gh.css">
 <style>
-#prev{z-index:0}
+#hd{position:absolute;left:72px;top:58px;opacity:0}
+#hd .bar{position:absolute;left:-24px;top:6px;width:6px;height:112px;background:var(--m)}
+#hd h2{margin:0;font:600 54px/1.05 'Inter Tight',sans-serif;color:var(--f)}
+#hd p{margin:14px 0 0;font:400 21px/1.3 'Inter Tight',sans-serif;color:var(--f);opacity:.82;white-space:nowrap}
+#hd p b{font-weight:600}
 </style></head>
 <body>
 <div id="wrap"><div id="stage">
   <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="pg"></g></svg>
-  <div class="ttl" style="opacity:0"><p class="k">Programa e quadro de áreas</p><h2>O programa</h2><span class="ln"></span></div>
+  <div id="hd"><span class="bar"></span><h2>Programa de necessidades</h2>
+    <p>Área total <b>24.340 m²</b> · <b>4.283 m²</b> construídos · <b>20.057 m²</b> de área descoberta</p></div>
   <div class="grain"></div><div id="cap" aria-live="polite"></div>
 </div></div>
 <script src="gh.js"></script>
-<script src="cena.js"></script>
 <script>
 {
-const {C,el,tx,seg,io,out,lerp,fmt}=GH,$=GH.$,pg=$('pg');
-// primeiro quadro: o último quadro do bloco 5 (Território e lote), carregado e congelado; some enquanto o programa entra
+// Bloco 6 · Programa: quadro único (áreas do caderno, Tabela 05)
+const {el,tx,seg,io,lerp}=GH,pg=GH.$('pg'),HD=GH.$('hd'),F='#002E27';
+// primeiro quadro: o último do bloco 5 (Território e lote), congelado; some enquanto o quadro entra
 const B5=location.hash.includes('fim')?null:GH.congela('b5.html#deck',26.2);
-const TT=document.querySelector('.ttl');
-const TOT=24340,X0=540,BW=980,BY=300,BH=30;
-const SEGS=[['Construído',4283,'#002E27'],['Bananal',11678,'#6F8F55'],['Praça agrícola',4986,'#B8A35C'],['Praça de chegada',1658,'#D8BF8E'],['Estacionamento',1497,'#A9A69B'],['Átrios',238,'#CFC8B4']];
-let acc=0;const R=SEGS.map(([n,v,c])=>{const x=X0+BW*acc/TOT,w=BW*v/TOT;acc+=v;return {n,v,c,x,w,e:el('rect',{x,y:BY,width:0,height:BH,fill:c},pg)}});
-const big=tx(pg,X0,272,'',{style:"font:600 84px 'Inter Tight',sans-serif;fill:#002E27",opacity:0});
-const lC=tx(pg,X0,364,'4.283 m² construídos · 17,6%',{class:'tv',opacity:0}),lD=tx(pg,X0+BW,364,'20.057 m² descobertos · 82,4%',{class:'tv','text-anchor':'end',opacity:0});
-const RO=R.slice(1).map((r,i)=>{const g=el('g',{opacity:0},pg),y=400+i*50,w=260*r.v/11678;tx(g,1060,y+16,r.n,{class:'tl'});
-  const b=el('rect',{x:1225,y,width:w,height:20,fill:r.c},g);tx(g,1225+w+10,y+16,fmt(r.v)+' m²',{class:'tv'});return {g,b,w}});
-const CO=CENA.colunas(pg);let ac=0;CO.forEach(o=>{o.s0=ac;ac+=o.c.v;o.g.setAttribute('opacity',0)});
-GH.run({stops:[5,9.5,13.5,17.5],
- narr:['O programa soma 24.340 metros quadrados. Só 4.283 são construídos; mais de oitenta por cento do terreno fica descoberto, para o bananal e as praças.',
-  'O bananal sozinho ocupa quase metade do terreno. Ele não é paisagem de fundo: é parte do programa, com área própria.',
-  'A área construída se divide em cinco setores. Convivência e comércio, de acesso livre, ocupam três quartos dela.',
-  'A feira é o maior ambiente do edifício. Ao lado dela ficam os laboratórios e a estufa, onde a pesquisa acontece.'],
+const TOT=24340;
+// [nome, cor do setor (filete e título), área, %, área numérica, ambientes]
+const S={
+ conv:['Convivência','#9C7F4E','2.221','9,1',2221,[['Circulação geral','1.603'],['Sala multiuso','285'],['Circulação','118'],['Copa','110'],['Conj. sanitário','104']]],
+ com:['Comércio','#C4871A','1.072','4,4',1072,[['Feira','675'],['Salão de consumo / atendimento','105'],['Cozinha / pré-preparo','80,0'],['Área de degustação','57,5'],['Despensa','40,0'],['Área para resíduos','37,2'],['Câmara fria','30,5'],['Doca','27,0'],['Vestiário','14,9'],['Circulação','5,4']]],
+ desc:['Área descoberta','#5C5A38','20.057','82,4',20057,[['Bananal','11.678'],['Praça agrícola','4.986'],['Praça de chegada','1.658'],['Estacionamento','1.497'],['Átrios centrais','238']]],
+ ens:['Ensino','#4F8C86','447','1,8',447,[['Laboratório','150'],['Sala','123'],['Circulação','65,6'],['Sala da coordenação','31,7'],['Conj. sanitário','30,1'],['Recepção','28,1'],['Depósito','17,8']]],
+ pesq:['Pesquisa','#5B805B','340','1,4',340,[['Laboratório','147'],['Estufa','73,5'],['Recepção','23,1'],['Circulação','22,0'],['Biblioteca','21,9'],['Sala de reunião','21,9'],['Sala apoio a estufa','19,4'],['Conj. sanitário','8,6'],['DML','3,4']]],
+ adm:['Administração','#B26A4A','202','0,8',202,[['Equipe administrativa','45,0'],['Sala de espera','40,4'],['Reunião','39,3'],['Recepção e espera','22,5'],['DML','22,5'],['Copa','22,5'],['WC','10,3']]]};
+const BANDS=['conv','com','desc','ens','pesq','adm'].map(k=>S[k]);
+const BG=el('g',{opacity:0},pg),LN=el('g',{},pg),TX=el('g',{opacity:0},pg);
+const st=(w,s,c=F,x='')=>`font:${w} ${s}px 'Inter Tight',sans-serif;fill:${c};${x}`;
+
+// ---------- esquerda: seis faixas de síntese
+const Y0=222,BH=96,GAP=8,BX=72,BW=488;
+BANDS.forEach((b,i)=>{const y=Y0+i*(BH+GAP);
+  el('rect',{x:BX,y,width:BW,height:BH,fill:'#EAE3D1'},BG);el('rect',{x:BX,y,width:6,height:BH,fill:b[1]},BG);
+  tx(TX,BX+30,y+42,b[0].toUpperCase(),{style:st(600,19,F,'letter-spacing:.03em')});
+  tx(TX,BX+30,y+68,b[2]+' m²',{style:st(400,15,F,'opacity:.7')});
+  tx(TX,BX+BW-20,y+62,b[3]+'%',{'text-anchor':'end',style:st(600,38,b[1])})});
+
+// linhas de fluxo: largura em cada faixa proporcional à área do setor (únicas peças animadas)
+// perfil de largura W(y) interpolado (Hermite) pelos centros das faixas e amostrado a cada 6 px:
+// traço curvo, nunca à esquerda de LX nem além da largura atual do 82,4%
+const N=44,LX=BX+16,YB=Y0+6*BH+5*GAP,P=[[Y0,6],...BANDS.map((b,i)=>[Y0+i*(BH+GAP)+BH/2,10+290*b[4]/TOT]),[YB,6]];
+const ID=P.findIndex(([,w])=>w>200),AM=P[ID][1],YD=P[ID][0];
+const prof=Q=>{const m=Q.map((q,i)=>i===0||i===Q.length-1?0:(Q[i+1][1]-Q[i-1][1])/(Q[i+1][0]-Q[i-1][0]));
+  return y=>{let i=0;while(i<Q.length-2&&y>Q[i+1][0])i++;const[y0,w0]=Q[i],[y1,w1]=Q[i+1],h=y1-y0,s=(y-y0)/h,s2=s*s,s3=s2*s;
+    return Math.min(AM,Math.max(5,(2*s3-3*s2+1)*w0+(s3-2*s2+s)*h*m[i]+(-2*s3+3*s2)*w1+(s3-s2)*h*m[i+1]))}};
+const YS=[];for(let y=Y0;y<YB;y+=6)YS.push(y);YS.push(YB);
+const WF=YS.map(prof(P)),WB=YS.map(prof(P.map(([y,w],i)=>[y,i===ID?(P[i-1][1]+P[i+1][1])/2:w])));
+const U=[...Array(N)].map((_,j)=>j/(N-1));
+const L=U.map(()=>el('path',{fill:'none',stroke:'#5C5A38','stroke-opacity':.24,'stroke-width':.9,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},LN));
+const draw=W=>L.forEach((e,j)=>{const u=U[j];e.setAttribute('d','M'+YS.map((y,i)=>(LX+u*W[i]).toFixed(1)+' '+y).join(' L'))});
+// onda: o pico nasce em Convivência, desce até Administração, volta e assenta em Área descoberta;
+// pulsa de leve no caminho e desacelera até parar no desenho final
+const T1=1,T2=6.5,SG=62,CP=[P[1][0],P[6][0],YD];
+const wave=t=>{const k=GH.out(seg(t,T1,T2)),c=k<.5?lerp(CP[0],CP[1],GH.io(k*2)):lerp(CP[1],CP[2],GH.io(k*2-1)),
+    a=.82+.18*Math.sin(9*k*Math.PI)*(1-k),f=GH.io(seg(t,5.2,T2));
+  return YS.map((y,i)=>{const g=Math.exp(-(((y-c)/SG)**2)),w=WB[i]+(AM-WB[i])*g*a;return lerp(w,WF[i],f)})};
+// ---------- direita: ambientes em duas colunas
+const RH=21;
+const col=(x,w,keys)=>{let y=Y0;keys.forEach(k=>{const s=S[k];
+  tx(TX,x,y+17,s[0].toUpperCase(),{style:st(600,15,s[1],'letter-spacing:.06em')});
+  tx(TX,x+w,y+17,s[2]+' m²',{'text-anchor':'end',style:st(600,15)});
+  el('line',{x1:x,x2:x+w,y1:y+26,y2:y+26,stroke:s[1],'stroke-width':2},BG);y+=26;
+  s[5].forEach(([a,v])=>{tx(TX,x,y+15.5,a,{style:st(400,14.5)});tx(TX,x+w,y+15.5,v+' m²',{'text-anchor':'end',style:st(400,14.5,F,'font-variant-numeric:tabular-nums')});
+    el('line',{x1:x,x2:x+w,y1:y+RH,y2:y+RH,stroke:F,'stroke-opacity':.1},BG);y+=RH});
+  y+=22})};
+col(640,420,['conv','com','desc']);col(1120,420,['ens','pesq','adm']);
+
+GH.run({stops:[T2],
+ narr:['O programa soma 24.340 metros quadrados: 4.283 construídos e 20.057 de área descoberta. O bananal e as praças ocupam 82,4% do total; entre os setores construídos, a convivência é o maior.'],
  frame(t){
-  // 8.1 o mapa do lote se dissolve; o terreno vira uma barra única de 24.340 m²
   if(B5){B5.style.opacity=1-seg(t,.3,1.3);B5.style.visibility=t>1.3?'hidden':'visible'}
-  TT.style.opacity=seg(t,.9,1.4);
-  const bo=1-seg(t,12.4,13.2);
-  R.forEach((r,i)=>{const k=io(seg(t,1.3+i*.25,2+i*.25));r.e.setAttribute('width',r.w*k);
-    r.e.setAttribute('opacity',(i>0?1-.7*seg(t,8.4,9.2):1-seg(t,9.8,10.4))*bo)});
-  big.textContent=fmt(Math.round(TOT*out(seg(t,1.2,2.8))))+' m²';big.setAttribute('opacity',seg(t,1.2,1.5)*bo);
-  lC.setAttribute('opacity',seg(t,3.2,3.7)*bo);lD.setAttribute('opacity',seg(t,3.5,4)*bo*(1-.7*seg(t,8.4,9.2)));
-  // 8.2 os descobertos se abrem e depois se recolhem para o lado
-  RO.forEach((r,i)=>{const k=io(seg(t,5.3+i*.3,6+i*.3));r.b.setAttribute('width',r.w*k);r.g.setAttribute('opacity',seg(t,5.3+i*.3,5.6+i*.3)*(1-.7*seg(t,8.4,9.2))*bo);
-    r.g.setAttribute('transform',`translate(${30*io(seg(t,8.4,9.2))} 0)`)});
-  // 8.3 o construído se abre em cinco colunas · 8.4 ambientes principais
-  const c0=R[0];
-  CO.forEach((o,i)=>{const k=io(seg(t,9.8+i*.15,11.4+i*.15)),c=o.c,sx=c0.x+c0.w*o.s0/4283,sw=c0.w*c.v/4283;
-    o.g.setAttribute('opacity',t>9.8?1:0);o.r.setAttribute('x',lerp(sx,c.x,k));o.r.setAttribute('width',lerp(sw,c.w,k));o.r.setAttribute('y',lerp(BY,c.y,k));o.r.setAttribute('height',lerp(BH,c.h,k));
-    o.r.setAttribute('fill',CENA.rgb(CENA.mixA(CENA.hx('#002E27'),CENA.hx(c.c),io(seg(k,.3,.9)))));
-    const lb=seg(t,11.2+i*.15,11.7+i*.15);o.val.setAttribute('opacity',lb);o.nm.setAttribute('opacity',lb);
-    o.E.forEach(e=>e.setAttribute('opacity',seg(t,13.8+i*.4,14.3+i*.4)));o.et.setAttribute('opacity',seg(t,13.9+i*.4,14.4+i*.4))});
+  // um único movimento: o quadro aparece inteiro; as linhas da esquerda correm de cima para baixo e pulsam até parar
+  const a=io(seg(t,.9,1.6));HD.style.opacity=a;BG.setAttribute('opacity',a);TX.setAttribute('opacity',a);
+  draw(wave(t));
+  L.forEach((p,j)=>p.setAttribute('stroke-dashoffset',1-io(seg(t,1+j*.012,2.4+j*.012))));
  }});
 }
 </script>

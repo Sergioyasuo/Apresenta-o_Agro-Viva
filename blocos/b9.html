@@ -20,6 +20,7 @@
 #leg div.hot{color:var(--m)}#leg div.hot b{background:var(--m)}
 #ov text.a{font:600 17px 'Inter Tight',sans-serif}
 #ov text.s{font:400 15px 'Inter Tight',sans-serif}
+#ov text.a,#ov text.s{stroke:#F5F0E2;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
 </style>
 </head>
 <body>
@@ -35,6 +36,8 @@
 <script src="gh.js"></script>
 <script src="imp.js"></script>
 <script src="cena.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="fh.js"></script>
 <script>
 {
 const {seg,io,lerp,win,el}=GH,$=GH.$,S=CENA,geo=$('geo');
@@ -43,13 +46,15 @@ const P=S.P(S.ISO);
 const FOOT=[P(-42,-30),P(42,-30),P(42,30),P(-42,30)],B0=IMP.man[0].p,MOR=el('path',{fill:'#002E27','fill-opacity':.6},$('mo'));
 // definição do Grasshopper, que entra pela esquerda
 const DF=S.def($('sv'));
+// formas da concepção da cobertura (fh.js), na mesma câmera
+const FM=FH.init($('stage'),S.ISO,2);
 GH.run({stops:[5,9.5,14,18.5,23.5],
  titles:[[0,'Planta de implantação','Implantação'],[.5,'Concepção da forma','A forma']],
- narr:['A forma começa pelo programa: um volume para cada setor, do tamanho que o programa pede.',
-  'Os volumes se juntam num só. Ensino, pesquisa e comércio passam a dividir o mesmo teto.',
-  'Um primeiro corte curvo dá movimento ao volume num sentido.',
-  'O segundo corte vem no sentido oposto, e a cobertura ganha curvatura nos dois sentidos.',
-  'Por fim, as curvas se contraem e formam picos. A cobertura de madeira acompanha o perfil dos morros.'],
+ narr:['Volumetria inicial: setores independentes, em volumes iguais.',
+  'União dos volumes: um volume único. Ensino, pesquisa e comércio passam a dividir o mesmo teto.',
+  'Primeira subtração curva: um corte curvilíneo em uma direção retira material do bloco.',
+  'Segunda subtração curva: outro corte curvilíneo, na direção oposta, e a cobertura ganha curvatura nos dois sentidos.',
+  'Deformação da forma: as curvas se contraem e formam picos, acompanhando o perfil dos morros.'],
  frame(t){
   // 9.1 a planta clareia; o contorno do edifício vira a base e se abre nas caixas dos setores
   const F=IMP.FIM,f0=seg(t,.2,.8);
@@ -61,10 +66,14 @@ GH.run({stops:[5,9.5,14,18.5,23.5],
   const k1=io(seg(t,1.8,3.6)),g=1,u=t<5?1-io(seg(t,2,3.2)):io(seg(t,5.8,8.2)),mo=seg(t,8.2,8.8),zf=io(seg(t,1.8,3.2));
   const wob=(a,b)=>.22*Math.sin((t-a)*5)*win(t,a,a+.4,b-.6,b);
   const kx=Math.max(0,io(seg(t,10.8,13.2))+wob(10.8,13.4)),ky=Math.max(0,io(seg(t,15.3,17.7))+wob(15.3,17.9)),c=io(seg(t,19.6,22));
-  DF.set({sl:[42*k1,40*k1,t<5?4.5*k1:lerp(4.5,5,u)],kx,ky,c,
+  DF.set({sl:[42*k1,40*k1,10.4*k1],kx,ky,c,
     w:[[1.6,2.2],[1.7,2.3],[1.8,2.4],[5.2,5.8],[9.7,10.3],[10.1,10.6],[14.2,14.8],[14.6,15.1],[18.7,19.3],[19.1,19.6],[22.2,22.8]].map(([a,b])=>io(seg(t,a,b))),
     st:[0,1,2,3,4,5].map(i=>i===cur?1:i<cur?2:0),sn:Array(6).fill(1),ss:1,mx:seg(t,9.7,10.1),my:seg(t,14.2,14.6),sk:seg(t,18.7,19.1)});
-  geo.innerHTML=t<1.8?S.grid(P,.1*seg(t,1,1.8)):S.forma(P,{g,u,mo,kx,ky,c,zf,hills:seg(t,20.6,22.2),gridop:seg(t,1,1.8)});
+  // etapas da forma: 0 blocos sobem e se afastam (setas ao centro) · 1 união · 2 e 3 subtrações curvas · 4 deformação
+  const TR=[[5.8,8.2],[10.8,13.2],[15.3,17.7],[19.6,22]];let fr=0,to=0,e=1;
+  TR.forEach(([a,b],k)=>{if(t>=a){fr=k;to=k+1;e=io(seg(t,a,b));if(e>=1)fr=to}});
+  FM.draw({from:fr,to,e,zf:io(seg(t,1.8,3.2)),k:t<5.8?io(seg(t,2.2,3.4)):undefined,aa:t<5.8?seg(t,3.4,4.2):1,au:fr===to?.5:.08+.42*e,op:seg(t,1.6,1.9)});
+  geo.innerHTML=S.morros(.13*seg(t,20.6,22.2))+S.grid(P,.1*seg(t,1,1.8));
  }});
 }
 </script>

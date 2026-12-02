@@ -3,15 +3,17 @@
 (()=>{
 // ---------- CALIBRAR: posições relativas (0 a 1) na Fig. 59. Abrir o bloco sozinho e apertar G.
 const CFG={
-  feira:[[.33,.56],[.31,.44]],                         // prolongamento da seta de veículos até a feira
+  conj:[[[.025,.394],[.10,.394]],[[.03,.752],[.12,.75]]], // acessos do conjunto na planta (pedestres, veículos), como os triângulos da prancha A1
+  feira:[[.2,.75],[.3,.735],[.335,.665],[.33,.56],[.31,.44]], // prolongamento da seta de veículos até a feira, pela entrada do estacionamento
   av:[ // acessos do Agro-Viva (passo 2), na ordem em que crescem
     [[.66,.03],[.645,.16],[.625,.29],[.565,.32]],        // fundos, pela praça agrícola
-    [[.05,.385],[.222,.385]],                            // oeste, pela praça de chegada
-    [[.09,.75],[.17,.75],[.21,.725],[.24,.67],[.28,.61],[.322,.565]], // sul, da rua pela praça de embarque
-    [[.383,.64],[.383,.572]]],                           // estacionamento
-  nums:[[.20,.44],[.12,.64],[.13,.24],[.43,.49],[.235,.61],[.455,.64],[.57,.42],[.82,.64],[.414,.21]], // números da legenda na planta (1 a 9)
-  pxm:300/84,                                          // escala: px do palco por metro (largura do edifício na planta = 84 m)
-  norte:[80,610],escala:[72,700],                      // posição do norte e da escala gráfica no palco
+    [[.125,.385],[.222,.385]],                           // oeste, pela praça de chegada
+    [[.205,.735],[.235,.67],[.27,.605],[.322,.565]],    // sul, pela praça de embarque
+    [[.405,.64],[.405,.572]]],                           // estacionamento
+  nums:[[.171,.416],[.111,.215],[.125,.588],[.383,.314],[.309,.623],[.378,.644],[.565,.432],[.801,.432],[.414,.21]], // números da legenda na planta (1 a 9), posições da prancha A1
+  pxm:1000/268.1,                                      // escala: px do palco por metro (Fig. 59 inteira = 268,1 m, como na prancha A1 em 1:500)
+  norte:[100,712,56],escala:[72,800],                  // norte (centro, tamanho) e início da escala gráfica no palco
+  nAng:[15,35.2],                                      // direção do norte da prancha A1 (ponta da barra no quadro 0–100)
   manchas:[ // [nome, cor, polígono] (não desenhadas; o bloco 9 usa o contorno do edifício)
     ['Edifício','#002E27',[[.235,.23],[.535,.23],[.535,.565],[.235,.565]]],
     ['Bananal','#6F8F55',[[.715,.17],[.98,.17],[.98,.88],[.41,.88],[.41,.745],[.715,.745]]],
@@ -30,10 +32,11 @@ const Ai=inv(A),PL=([u,v])=>[520+u*1000,96+v*686.5];
 const samp=d=>{const p=el('path',{d},ov),L=p.getTotalLength(),r=[];for(let i=0;i<=24;i++){const q=p.getPointAtLength(L*i/24);r.push(ap(Ai,[q.x,q.y]))}p.remove();return r};
 const defs=el('defs',{},$('sv'));
 [['ahm','#D4940A'],['ahv','#002E27'],['ahs','#5B6B7A']].forEach(([id,c])=>{const m=el('marker',{id,viewBox:'0 0 10 10',refX:6,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs);el('path',{d:'M0 0 L10 5 L0 10z',fill:c},m)});
-const AR=[['M462 640 L492 566 Q506 532 532 503','#D4940A','ahm','Acesso de pedestres','pela praça de chegada'],['M808 712 L814 610 Q826 562 905 518','#002E27','ahv','Acesso de veículos','pelo estacionamento']].map(([d,c,m,t1,t2])=>{
-  const pts=samp(d),e=el('path',{fill:'none',stroke:c,'stroke-width':3.5,'stroke-linecap':'round','marker-end':`url(#${m})`},ov),g=el('g',{},ov);
-  const dot=el('circle',{r:6,fill:c,stroke:'#F5F0E2','stroke-width':2.5},g),a=tx(g,0,0,t1,{class:'a','text-anchor':'middle',fill:c}),b=tx(g,0,0,t2,{class:'s','text-anchor':'middle',fill:'#002E27'});
-  return {pts,e,g,dot,a,b}});
+// mesmas setas, pontos e rótulos do último quadro do bloco 6 (#aP, #aV, #lP, #lV)
+const AR=[['M500 546 L540 521','#D4940A','ahm','Acesso de pedestres','pela praça de chegada','#002E27',-30,44],['M724 593 L772 567','#002E27','ahv','Acesso de veículos e serviço','Pela via de acesso ao estacionamento e à doca','#002E27',11,47]].map(([d,c,m,t1,t2,c2,ox,oy])=>{
+  const pts=samp(d),e=el('path',{fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round','marker-end':`url(#${m})`},ov),g=el('g',{},ov);
+  const dot=el('circle',{r:5.5,fill:c,stroke:'#F5F0E2','stroke-width':2},g),a=tx(g,0,0,t1,{class:'a','text-anchor':'middle',fill:c}),b=tx(g,0,0,t2,{class:'s','text-anchor':'middle',fill:c2});
+  return {pts,e,g,dot,a,b,ox,oy}});
 const mk=(c,m,dash)=>el('path',{fill:'none',stroke:c,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1,'marker-end':`url(#${m})`,opacity:0},ov);
 const AV=CFG.av.map(()=>mk('#D4940A','ahm'));
 const lF=tx(ov,0,0,'Fundos · praça agrícola',{class:'a','text-anchor':'end',fill:'#D4940A',opacity:0});
@@ -42,12 +45,15 @@ const D=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
 const NUM=CFG.nums.map((q,i)=>{const[x,y]=PL(q),g=el('g',{opacity:0},$('pat'));el('circle',{cx:x,cy:y,r:12,fill:'#002E27',stroke:'#F5F0E2','stroke-width':2},g);
   tx(g,x,y+4.5,i+1,{'text-anchor':'middle',fill:'#F5F0E2',style:"font:600 13px 'Inter Tight',sans-serif"});return g});
 // norte e escala gráfica (aparecem com a planta)
-const NS=el('g',{opacity:0},$('sv'));{const[nx,ny]=CFG.norte,[ex,ey]=CFG.escala,m=CFG.pxm,F='#002E27';
-  el('circle',{cx:nx,cy:ny,r:22,fill:'none',stroke:F,'stroke-width':1.5},NS);el('path',{d:`M${nx} ${ny-30} L${nx+9} ${ny+12} L${nx} ${ny+5} L${nx-9} ${ny+12}Z`,fill:F},NS);
-  tx(NS,nx,ny-38,'N',{'text-anchor':'middle',fill:F,style:"font:600 15px 'Inter Tight',sans-serif"});
-  [[0,10,1],[10,20,0],[20,50,1]].forEach(([a,b,f])=>el('rect',{x:ex+a*m,y:ey,width:(b-a)*m,height:6,fill:f?F:'none',stroke:F,'stroke-width':1},NS));
-  [0,10,20,50].forEach(v=>tx(NS,ex+v*m,ey+24,v,{'text-anchor':'middle',fill:F,style:"font:500 13px 'Inter Tight',sans-serif"}));
-  tx(NS,ex+50*m+10,ey+7,'m',{fill:F,style:"font:500 13px 'Inter Tight',sans-serif"})}
+const NS=el('g',{opacity:0},$('sv'));{const[nx,ny,ns]=CFG.norte,[ex,ey]=CFG.escala,m=CFG.pxm,F='#002E27',k=ns/100,[ax,ay]=CFG.nAng;
+  // norte minimalista da prancha A1: círculo fino e barra grossa do centro para o norte
+  el('circle',{cx:nx,cy:ny,r:38*k,fill:'none',stroke:F,'stroke-width':1.2},NS);
+  el('line',{x1:nx,y1:ny,x2:nx+(ax-50)*k,y2:ny+(ay-50)*k,stroke:F,'stroke-width':9*k},NS);
+  // escala gráfica da prancha A1: 0 · 5 · 10 · 25 · 50 m
+  const X=[0,5,10,25,50].map(v=>ex+v*m);
+  el('polyline',{points:'0,0 0,9 1,9 1,0 2,0 2,9 3,9 3,0 4,0 4,9'.split(' ').map(q=>{const[a,b]=q.split(',');return (X[a]).toFixed(1)+','+(ey+ +b)}).join(' '),fill:'none',stroke:F,'stroke-width':1.5,'stroke-linejoin':'miter'},NS);
+  [0,5,10,25,50].forEach((v,i)=>tx(NS,X[i],ey+28,v,{'text-anchor':'middle',fill:F,style:"font:400 14px 'Inter Tight',sans-serif"}));
+  tx(NS,X[4]+12,ey+9,'m',{fill:F,style:"font:400 14px 'Inter Tight',sans-serif"})}
 // legenda
 const LEG=['Praça de chegada','Edifício multiuso','Fundo Social','Agro-Viva','Doca','Estacionamento','Praça agrícola','Bananal',"Caixa d'água"];
 LEG.forEach((n,i)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=i+1;d.append(b,n);$('leg').appendChild(d)});
@@ -62,9 +68,11 @@ IMP.draw=s=>{
   f59.style.transform=css(mul(Cm,Tr(520,96)));f59.style.opacity=s.f59;
   LD.forEach((d,i)=>{d.style.opacity=clamp(s.leg-i);NUM[i].setAttribute('opacity',clamp(s.leg-i)*s.f59)});NS.setAttribute('opacity',s.f59);
   const fa=s.fa;
-  AR.forEach((r,i)=>{let p=r.pts.map(q=>ap(Cm,q));if(i===1&&s.ext>0){const e=p[p.length-1],F=CFG.feira.map(PL);p=p.concat(F.map(f=>[lerp(e[0],f[0],s.ext),lerp(e[1],f[1],s.ext)]))}
+  AR.forEach((r,i)=>{const T=CFG.conj[i].map(PL),n=r.pts.length-1;
+    let p=r.pts.map((q,j)=>{const a=ap(Cm,q),u=j/n,b=[lerp(T[0][0],T[1][0],u),lerp(T[0][1],T[1][1],u)];return[lerp(a[0],b[0],k),lerp(a[1],b[1],k)]});if(i===1&&s.ext>0){const e=p[p.length-1],F=CFG.feira.map(PL);p=p.concat(F.map(f=>[lerp(e[0],f[0],s.ext),lerp(e[1],f[1],s.ext)]))}
     r.e.setAttribute('d',D(p));r.e.style.opacity=fa;const[x,y]=p[0];r.dot.setAttribute('cx',x);r.dot.setAttribute('cy',y);
-    r.a.setAttribute('x',x);r.a.setAttribute('y',y+32);r.b.setAttribute('x',x);r.b.setAttribute('y',y+52);r.g.style.opacity=fa*s.lab});
+    const w=Math.max(r.a.getComputedTextLength(),r.b.getComputedTextLength()),lx=lerp(x+r.ox,x-16-w/2,k),ly=lerp(y+r.oy,y-4,k);
+    r.a.setAttribute('x',lx);r.a.setAttribute('y',ly);r.b.setAttribute('x',lx);r.b.setAttribute('y',ly+20);r.g.style.opacity=fa*s.lab});
   const draw=(e,pts,v)=>{e.setAttribute('d',D(pts.map(PL)));e.setAttribute('stroke-dashoffset',1-v);e.setAttribute('opacity',v>0?fa:0)};
   const av=s.av||0;AV.forEach((e,i)=>draw(e,CFG.av[i],io(seg(av,i*.15,i*.15+.55))));
   const[fx,fy]=PL(CFG.av[0][0]);lF.setAttribute('x',fx-14);lF.setAttribute('y',fy+10);lF.setAttribute('opacity',clamp(av*4-1)*fa);
