@@ -53,7 +53,7 @@ F.mount=(stage,before)=>{const st=document.createElement('style');st.textContent
   const fl=document.createElement('div');fl.id='fl';fl.setAttribute('aria-hidden','true');
   fl.innerHTML=IMG.map(([n,w,h])=>`<img src="img/${n}.webp" width="${w}" height="${h}" alt="">`).join('')+'<img id="topo" src="img/cobertura_topo.webp" alt="">'
    +`<svg viewBox="0 0 1600 900"><g id="fln" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><g id="flc"></g></svg>`
-   +`<div id="crumb"><span><b>01</b>Fendas naturais</span><i>→</i><span><b>02</b>Abstração</span><i>→</i><span><b>03</b>Aberturas</span><i>→</i><span><b>04</b>Cobertura proposta</span></div>`;
+   +`<div id="crumb"><span><b>01</b>Fendas naturais</span><i>→</i><span><b>02</b>Abstração</span><i>→</i><span><b>03</b>Cobertura proposta</span></div>`;
   stage.insertBefore(fl,before||null);
   F.im=[...fl.querySelectorAll('img')].slice(0,4);F.topo=fl.querySelector('#topo');F.ln=fl.querySelector('#fln');F.crumb=fl.querySelector('#crumb');F.cs=[...F.crumb.querySelectorAll('span')];
   // setas de sol, luz e vento sobre o desenho 04 (mesmo desenho das setas do bloco 5)
@@ -82,8 +82,8 @@ F.stroke=(Q,k,op,w=4)=>{if(!F.LINHAS||k<=0||op<=0)return '';const d=`d="${F.path
 F.mixQ=(A,B,k)=>A.map((p,i)=>[lerp(p[0],B[i][0],k),lerp(p[1],B[i][1],k)]);
 F.ap=ap;F.mul=mul;F.inv=inv;F.H=H;F.I=I;F.camLerp=camLerp;F.KEEP=KEEP;F.toS=toS;F.N=N;
 // quadro final do bloco 10 (= primeiro do bloco 11): desenho 04, aberturas em mostarda, setas paradas
-F.final=(op=1,arrows=1,lines=1)=>{F.im.forEach((e,i)=>F.mat(e,H[i],i===3?op:0));
+F.final=(op=1,arrows=1,lines=1)=>{F.im.forEach((e,i)=>F.mat(e,H[i],i===2?op:0));
   F.ln.innerHTML=F.C.arc4.map(Q=>F.stroke(Q.map(p=>ap(H[3],p)),1,.9*lines*op,3.5)).join('');
-  F.crumb.style.opacity=(op*lines).toFixed(3);F.cs.forEach((s,i)=>s.style.opacity=i===3?1:.32);
+  F.crumb.style.opacity=(op*lines).toFixed(3);F.cs.forEach((s,i)=>s.style.opacity=i===2?1:.32);
   F.clima([[1,1,1],[1,1,1],1,[1,1,1]],arrows*op)};
 })();
