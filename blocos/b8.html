@@ -2,80 +2,87 @@
 <html lang="pt-BR">
 <head><script>window.DECK=true;document.documentElement.classList.add("deck")</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agro-Viva | Implantação</title>
+<title>Agro-Viva | Programa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gh.css">
 <style>
+#axo,#f59{position:absolute;left:0;top:0;transform-origin:0 0;mix-blend-mode:multiply}
+#axo{width:1310px;height:822px}
+#axo img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+#f59{width:1000px;height:686.5px;opacity:0}
+#trail{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:center;align-items:center;gap:14px;font:500 19px 'Inter Tight',sans-serif}
+#trail span{opacity:.85}
+#trail b{width:34px;height:2px;background:var(--f);opacity:.3}
 #leg{position:absolute;left:72px;top:214px;display:grid;gap:6px;font:500 19px/1.2 'Inter Tight',sans-serif}
 #leg div{display:flex;gap:12px;align-items:center;opacity:0}
 #leg b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--f);color:var(--l);font:600 14px 'Inter Tight',sans-serif;transition:background .4s}
 #leg div.hot{color:var(--m)}#leg div.hot b{background:var(--m)}
-.alab{font:600 16px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}
+#ov text.a{font:600 17px 'Inter Tight',sans-serif}
+#ov text.s{font:400 15px 'Inter Tight',sans-serif}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
+  <div id="axo" aria-label="Isométrica do conjunto"><img src="img6/s1.webp" alt=""><img src="img6/s2.webp" alt=""><img src="img6/s3.webp" alt=""><img src="img6/s4.webp" alt=""><img src="img6/s5.webp" alt=""><img src="img6/s6.webp" alt=""></div>
+  <img id="f59" src="img/fig59.webp" alt="Fig. 59 · Planta de implantação">
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="pat"></g><g id="ov"></g><g id="pg"></g></svg>
   <div class="ttl"><p class="k">Planta de implantação</p><h2>Implantação</h2><span class="ln"></span></div>
   <div id="leg"></div>
-  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div id="trail"><span>Praça de chegada</span><b></b><span>Estacionamento</span><b></b><span>Agro-Viva</span><b></b><span>Praça agrícola</span><b></b><span>Bananal</span></div>
   <div class="grain"></div><div id="cap" aria-live="polite"></div>
 </div></div>
 <script src="gh.js"></script>
+<script src="imp.js"></script>
+<script src="cena.js"></script>
 <script>
 {
-// ---------- CALIBRAR: posições relativas (0 a 1) dentro da Fig. 59. Tecla G mostra a grade.
-const CFG={
-  acc:[{lab:'Pedestres · praça de chegada',p:[[.02,.66],[.10,.56],[.20,.50]]},
-       {lab:'Fundos · praça agrícola',p:[[.62,.03],[.60,.14],[.55,.22]]},
-       {lab:'Estacionamento · direto à feira',p:[[.44,.98],[.43,.80],[.42,.64]]}],
-  doca:{lab:'Serviço · doca',p:[[.72,.60],[.62,.54],[.56,.46]]},
-  bananal:[.70,.48,.30,.42]   // centro x, centro y, raio x, raio y
-};
-const {C,el,tx,seg,io,out}=GH,sv=GH.svg;
-const BOX=[560,96,960,640];
-const iso=GH.fig(BOX,'img6/s6.webp','Isométrica do bloco 6');
-const F59=GH.fig(BOX,'img/fig59.webp','Fig. 59 · Implantação');
-const F60=GH.fig(BOX,'img/fig60.webp','Fig. 60 · Vista aérea');
-const LEG=['Praça de chegada','Edifício multiuso','Fundo Social','Agro-Viva','Doca','Estacionamento','Praça agrícola','Bananal',"Caixa d'água"];
-const leg=document.getElementById('leg');
-LEG.forEach((n,i)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=i+1;d.append(b,n);leg.appendChild(d)});
-const LD=[...leg.children];
-// definição
-const N=GH.node(sv,{x:110,y:540,w:180,t:'Implantação',ins:['lote','setores'],outs:['acessos','lote']});
-const wL=GH.inW(sv,N.i(0),'lote'),wS=GH.inW(sv,N.i(1),'setores');
-const wO=GH.wire(sv,N.o(0),[1620,770],'acessos',1420,758);
-// sobreposições
-const ban=el('ellipse',{fill:C.m,'fill-opacity':.12,stroke:C.m,'stroke-width':3,'stroke-dasharray':'10 8',opacity:0},sv);
-const AR=CFG.acc.map(()=>GH.arrow(sv,'m',5)),DA=GH.arrow(sv,'v',5);
-const lab=(s,c)=>tx(sv,0,0,s,{class:'alab',fill:c,opacity:0,'text-anchor':'middle'});
-const AL=CFG.acc.map(a=>lab(a.lab,C.m)),DL=lab(CFG.doca.lab,C.f);
-const P=a=>a.map(q=>F59.at(q[0],q[1]));
-const place=(L,q)=>{const[x,y]=F59.at(q[0],q[1]);L.setAttribute('x',Math.min(1500,Math.max(640,x)));L.setAttribute('y',Math.min(790,y+26))};
-GH.mini(8);
-GH.run({stops:[5,9,12.5,17],
- narr:['Vista de cima, a implantação mostra o Agro-Viva entre as edificações que já existem, sem competir com elas.',
-  'São três acessos. A praça de chegada é a entrada principal de pedestres; os fundos levam ao bananal; o estacionamento chega direto à feira.',
-  'O abastecimento chega pela doca, junto à cozinha. Veículos de serviço e pedestres não se cruzam.',
-  'O bananal acompanha a encosta e envolve o conjunto. O edifício fica dentro da plantação.'],
+const {C,SET,el,tx,seg,io,out,lerp,fmt}=GH,$=GH.$,pg=$('pg');
+const TOT=24340,X0=540,BW=980,BY=300,BH=30;
+// segmentos da barra única: construído + descobertos (mesmas cores das manchas da planta)
+const SEGS=[['Construído',4283,0],['Bananal',11678,1],['Praça agrícola',4986,2],['Praça de chegada',1658,3],['Estacionamento',1497,4],['Átrios',238,-1]];
+let acc=0;const R=SEGS.map(([n,v,m])=>{const x=X0+BW*acc/TOT,w=BW*v/TOT;acc+=v;return {n,v,m,x,w,c:m>=0?IMP.man[m].c:'#CFC8B4'}});
+// reamostra um polígono em N pontos pelo perímetro, a partir do canto superior esquerdo
+const N=40,res=P=>{const L=[];let tot=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);L.push(l);tot+=l}
+  let s0=0;P.forEach((p,i)=>{if(p[0]+p[1]<P[s0][0]+P[s0][1])s0=i});const Q=[...P.slice(s0),...P.slice(0,s0)],LL=[...L.slice(s0),...L.slice(0,s0)];
+  const out=[];for(let k=0;k<N;k++){let d=tot*k/N,i=0;while(d>LL[i]){d-=LL[i];i++}const a=Q[i],b=Q[(i+1)%Q.length],f=d/LL[i];out.push([lerp(a[0],b[0],f),lerp(a[1],b[1],f)])}return out};
+const MO=R.map(r=>{const to=res([[r.x,BY],[r.x+r.w,BY],[r.x+r.w,BY+BH],[r.x,BY+BH]]);const from=r.m>=0?res(IMP.man[r.m].p):to.map(p=>[p[0],BY+BH/2]);
+  return {r,from,to,e:el('path',{fill:r.c,opacity:0},pg)}});
+const D=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+const big=tx(pg,X0,272,'',{style:"font:600 84px 'Inter Tight',sans-serif;fill:#002E27",opacity:0});
+const lC=tx(pg,X0,364,'4.283 m² construídos · 17,6%',{class:'tv',opacity:0}),lD=tx(pg,X0+BW,364,'20.057 m² descobertos · 82,4%',{class:'tv','text-anchor':'end',opacity:0});
+// 8.2 descobertos abertos em linhas
+const RO=R.slice(1).map((r,i)=>{const g=el('g',{opacity:0},pg),y=400+i*50,w=260*r.v/11678;tx(g,1060,y+16,r.n,{class:'tl'});
+  const b=el('rect',{x:1225,y,width:w,height:20,fill:r.c},g);tx(g,1225+w+10,y+16,fmt(r.v)+' m²',{class:'tv'});return {g,b,w}});
+// 8.3 colunas dos setores (desenho comum com o bloco 9)
+const CO=CENA.colunas(pg);let ac=0;CO.forEach(o=>{o.s0=ac;ac+=o.c.v;o.g.setAttribute('opacity',0)});
+GH.run({stops:[5,9.5,13.5,17.5],
+ titles:[[0,'Planta de implantação','Implantação'],[.4,'Programa e quadro de áreas','O programa']],
+ narr:['O programa soma 24.340 metros quadrados. Só 4.283 são construídos; mais de oitenta por cento do terreno fica descoberto, para o bananal e as praças.',
+  'O bananal sozinho ocupa quase metade do terreno. Ele não é paisagem de fundo: é parte do programa, com área própria.',
+  'A área construída se divide em cinco setores. Convivência e comércio, de acesso livre, ocupam três quartos dela.',
+  'A feira é o maior ambiente do edifício. Ao lado dela ficam os laboratórios e a estufa, onde a pesquisa acontece.'],
  frame(t){
-  // 1. a isométrica gira até virar planta
-  const r=io(seg(t,.6,2.4));
-  iso.d.style.opacity=(1-seg(t,1.4,2.4))*seg(t,0,.3);iso.d.style.transform=`perspective(1600px) rotateX(${r*35}deg) rotate(${r*-20}deg) scale(${1-r*.15})`;
-  F59.d.style.opacity=seg(t,1.2,2.4)*(1-seg(t,14.6,15.6));F59.d.style.transform=`perspective(1600px) rotateX(${(1-r)*-30}deg) rotate(${(1-r)*20}deg) scale(${1.12-r*.12})`;
-  F60.d.style.opacity=seg(t,14.6,15.6);
-  LD.forEach((d,i)=>{d.style.opacity=seg(t,2.2+i*.25,2.6+i*.25);d.classList.toggle('hot',i===7&&t>12.7)});
-  wL.set(io(seg(t,.2,1)));wS.set(io(seg(t,.4,1.2)));N.show(seg(t,.5,1));N.lit(seg(t,5.2,5.6)*(1-seg(t,12.5,13)));
-  // 2. três acessos gerais · 3. doca
-  const fa=1-seg(t,14.3,14.8);
-  AR.forEach((a,i)=>{a.set(P(CFG.acc[i].p),io(seg(t,5.4+i*.9,6.3+i*.9)));a.e.style.opacity=fa;place(AL[i],CFG.acc[i].p[0]);AL[i].setAttribute('opacity',seg(t,6+i*.9,6.4+i*.9)*fa)});
-  DA.set(P(CFG.doca.p),io(seg(t,9.3,10.3)));DA.e.style.opacity=fa;DA.e.setAttribute('stroke-dasharray',t>10.3?'.03 .02':'1 1');
-  place(DL,CFG.doca.p[0]);DL.setAttribute('opacity',seg(t,10,10.5)*fa);
-  // 4. bananal envolve o conjunto, fecha com a vista aérea
-  const[bx,by,rx,ry]=CFG.bananal,[cx,cy]=F59.at(bx,by);
-  ban.setAttribute('cx',cx);ban.setAttribute('cy',cy);ban.setAttribute('rx',rx*F59.r[2]*(.9+.1*out(seg(t,12.7,13.7))));ban.setAttribute('ry',ry*F59.r[3]*(.9+.1*out(seg(t,12.7,13.7))));
-  ban.setAttribute('opacity',seg(t,12.7,13.4)*fa);
-  wO.set(io(seg(t,15.8,16.8)));
+  // 8.1 a planta clareia; as manchas deslizam para uma barra única
+  const F=IMP.FIM,mv=t>=1;
+  IMP.draw(Object.assign({},F,{f59:lerp(1,.14,seg(t,.2,1.4))*(1-seg(t,2.6,3.4)),leg:9*(1-seg(t,.2,.9)),fa:F.fa*(1-seg(t,.2,.8)),lab:F.lab,man:F.man.map(()=>mv?0:1)}));
+  const bo=1-seg(t,12.4,13.2);
+  MO.forEach((m,i)=>{const k=io(seg(t,1+i*.12,2.4+i*.12)),o=i===5?seg(t,2.3,2.7):1;let p=m.from.map((q,j)=>[lerp(q[0],m.to[j][0],k),lerp(q[1],m.to[j][1],k)]);
+    if(i===5)p=m.to.map(q=>[q[0],lerp(BY+BH/2,q[1],seg(t,2.3,2.8))]);
+    m.e.setAttribute('d',D(p));const dim=i>0?1-.7*seg(t,8.4,9.2):1;m.e.setAttribute('opacity',(mv?o:0)*dim*bo*(i===0?1-seg(t,9.8,10.4):1));
+    m.e.setAttribute('fill-opacity',i===0?lerp(.6,1,k):lerp(.78,1,k))});
+  big.textContent=fmt(Math.round(TOT*out(seg(t,1.2,2.6))))+' m²';big.setAttribute('opacity',seg(t,1.2,1.5)*bo);
+  lC.setAttribute('opacity',seg(t,3.2,3.7)*bo);lD.setAttribute('opacity',seg(t,3.5,4)*bo*(1-.7*seg(t,8.4,9.2)));
+  // 8.2 os descobertos se abrem e depois se recolhem para o lado
+  RO.forEach((r,i)=>{const k=io(seg(t,5.3+i*.3,6+i*.3));r.b.setAttribute('width',r.w*k);r.g.setAttribute('opacity',seg(t,5.3+i*.3,5.6+i*.3)*(1-.7*seg(t,8.4,9.2))*bo);
+    r.g.setAttribute('transform',`translate(${30*io(seg(t,8.4,9.2))} 0)`)});
+  // 8.3 o construído se abre em cinco colunas · 8.4 ambientes principais
+  const c0=R[0];
+  CO.forEach((o,i)=>{const k=io(seg(t,9.8+i*.15,11.4+i*.15)),c=o.c,sx=c0.x+c0.w*o.s0/4283,sw=c0.w*c.v/4283;
+    o.g.setAttribute('opacity',t>9.8?1:0);o.r.setAttribute('x',lerp(sx,c.x,k));o.r.setAttribute('width',lerp(sw,c.w,k));o.r.setAttribute('y',lerp(BY,c.y,k));o.r.setAttribute('height',lerp(BH,c.h,k));
+    o.r.setAttribute('fill',CENA.rgb(CENA.mixA(CENA.hx('#002E27'),CENA.hx(c.c),io(seg(k,.3,.9)))));
+    const lb=seg(t,11.2+i*.15,11.7+i*.15);o.val.setAttribute('opacity',lb);o.nm.setAttribute('opacity',lb);
+    o.E.forEach(e=>e.setAttribute('opacity',seg(t,13.8+i*.4,14.3+i*.4)));o.et.setAttribute('opacity',seg(t,13.9+i*.4,14.4+i*.4))});
  }});
 }
 </script>

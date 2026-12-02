@@ -9,82 +9,47 @@
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <div class="ttl"><p class="k">Concepção da forma</p><h2>A forma</h2><span class="ln"></span></div>
-  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="geo"></g></svg>
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="geo"></g><g id="col"></g><g id="mo"></g></svg>
+  <div class="ttl"><p class="k">Programa e quadro de áreas</p><h2>O programa</h2><span class="ln"></span></div>
   <div class="grain"></div><div id="cap" aria-live="polite"></div>
 </div></div>
 <script src="gh.js"></script>
+<script src="cena.js"></script>
 <script>
 {
-const {C,SET,el,seg,io,lerp,win}=GH,sv=GH.svg,geo=document.getElementById('geo');
-// ---------- geometria (valores ilustrativos; malha de 10 × 10 m ao fundo)
-const S=5,CX=1180,CY=500,H=7,AX=6,AY=4;
-const pr=(x,y,z)=>[CX+(x-y)*.866*S,CY+(x+y)*.5*S-z*S];
-const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
-const rgb=(a,f=1)=>`rgb(${a.map(v=>Math.min(255,v*f)|0)})`,mixA=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
-const poly=(P,fill,st)=>`<path d="M${P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="${fill}" stroke="${st||fill}" stroke-width="${st?1:.6}" stroke-linejoin="round"/>`;
-const WOOD=hx('#C79A5E'),WALL=hx('#E8D8B4'),EDGE='rgba(0,46,39,.45)';
-let floor='';for(let x=-70;x<=70;x+=10){const a=pr(x,-40,0),b=pr(x,40,0);floor+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
-for(let y=-40;y<=40;y+=10){const a=pr(-70,y,0),b=pr(70,y,0);floor+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
-floor=`<g stroke="#002E27" stroke-opacity=".1" stroke-width="1">${floor}</g>`;
-let hills='M760 470';for(let i=0;i<=20;i++){const x=760+i*40,y=372-62*Math.pow(Math.abs(Math.sin(i*.9+.4)),1.4)-26*Math.sin(i*.37);hills+=` L${x} ${y.toFixed(1)}`}hills+=' L1560 470Z';
-// setores: [x0,x1,y0,y1,altura,cor]
-const BX=[[-50,-20,-20,20,7,SET.convivencia],[-20,5,-20,20,6,SET.comercio],[5,30,-20,0,5,SET.ensino],[5,30,0,20,5,SET.pesquisa],[30,50,-20,20,4,SET.administracao]].map(b=>({b,c:hx(b[5])}));
-const boxes=(g,u)=>BX.map(({b:[x0,x1,y0,y1,h],c})=>{const mx=(x0+x1)/2,my=(y0+y1)/2,ox=mx/50*9*(1-u),oy=my/20*7*(1-u),k=g,
-  a=mx+ox+(x0-mx)*k,bb=mx+ox+(x1-mx)*k,c0=my+oy+(y0-my)*k,c1=my+oy+(y1-my)*k,z=lerp(h*g,H,u),col=mixA(c,WOOD,u);
-  return {d:a+bb+c0+c1,s:poly([pr(a,c0,z),pr(bb,c0,z),pr(bb,c1,z),pr(a,c1,z)],rgb(col),EDGE)+poly([pr(a,c1,0),pr(bb,c1,0),pr(bb,c1,z),pr(a,c1,z)],rgb(col,.82),EDGE)+poly([pr(bb,c0,0),pr(bb,c1,0),pr(bb,c1,z),pr(bb,c0,z)],rgb(col,.66),EDGE)}})
-  .sort((p,q)=>p.d-q.d).map(p=>p.s).join('');
-const tri=u=>1-Math.abs(((2*u)%1)*2-1);
-const fx=(u,c)=>lerp(Math.sin(Math.PI*u),.6*Math.pow(tri(u),.8)+.4*Math.sin(Math.PI*u),c);
-const fy=(v,c)=>Math.pow(Math.max(0,Math.sin(Math.PI*v)),lerp(1,.55,c));
-const L=[-.45,-.35,.82],NU=30,NV=12;
-const mesh=(kx,ky,c)=>{const Z=(u,v)=>H+AX*kx*fx(u,c)+AY*ky*fy(v,c),W=(u,v)=>[(u-.5)*100,(v-.5)*40];
-  const Q=[];for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const u0=i/NU,u1=(i+1)/NU,v0=j/NV,v1=(j+1)/NV,um=(u0+u1)/2,vm=(v0+v1)/2;
-    const dzx=(Z(u1,vm)-Z(u0,vm))/(100/NU),dzy=(Z(um,v1)-Z(um,v0))/(40/NV),n=Math.hypot(dzx,dzy,1),lam=Math.max(0,(-dzx*L[0]-dzy*L[1]+L[2])/n);
-    const P=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([u,v])=>{const[x,y]=W(u,v);return pr(x,y,Z(u,v))});
-    Q.push({d:um*100+vm*40,s:poly(P,rgb(WOOD,.62+.5*lam))})}
-  let s=Q.sort((a,b)=>a.d-b.d).map(q=>q.s).join(''),fe=[],re=[];
-  for(let i=0;i<NU;i++){const u0=i/NU,u1=(i+1)/NU;s+=poly([pr(...W(u0,1),0),pr(...W(u1,1),0),pr(...W(u1,1),Z(u1,1)),pr(...W(u0,1),Z(u0,1))],rgb(WALL,.86));fe.push(pr(...W(u0,1),Z(u0,1)))}
-  for(let j=0;j<NV;j++){const v0=j/NV,v1=(j+1)/NV;s+=poly([pr(...W(1,v0),0),pr(...W(1,v1),0),pr(...W(1,v1),Z(1,v1)),pr(...W(1,v0),Z(1,v0))],rgb(WALL,.7));re.push(pr(...W(1,v0),Z(1,v0)))}
-  fe.push(pr(...W(1,1),Z(1,1)));re.push(pr(...W(1,1),Z(1,1)));
-  const ln=a=>`<path d="M${a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}" fill="none" stroke="${EDGE}" stroke-width="1.4"/>`;
-  return s+ln(fe)+ln(re)+ln([pr(-50,20,0),pr(50,20,0),pr(50,-20,0)])};
-// ---------- definição estilizada
-const sL=GH.slider(sv,{x:60,y:290,w:200,t:'Largura',max:30,u:' m'}),sP=GH.slider(sv,{x:60,y:330,w:200,t:'Profundidade',max:40,u:' m'}),sA=GH.slider(sv,{x:60,y:370,w:200,t:'Altura',max:8,d:1,u:' m'});
-const nB=GH.node(sv,{x:280,y:235,w:120,t:'Box',ins:['setores','L','P','A'],outs:['caixas']});
-const nU=GH.node(sv,{x:420,y:330,w:125,t:'Solid Union',ins:['caixas'],outs:['volume']});
-const nX=GH.node(sv,{x:560,y:425,w:125,t:'Curvatura X',ins:['volume','curva'],outs:['sup.']});
-const nY=GH.node(sv,{x:700,y:520,w:125,t:'Curvatura Y',ins:['sup.','curva'],outs:['sup.']});
-const nK=GH.node(sv,{x:840,y:615,w:125,t:'Picos',ins:['sup.','fator'],outs:['superfície']});
-const mX=GH.mapper(sv,{x:330,y:470,s:130,t:'Graph Mapper X · longitudinal'}),mY=GH.mapper(sv,{x:470,y:620,s:130,t:'Graph Mapper Y · transversal'});
-const sK=GH.slider(sv,{x:560,y:785,w:230,t:'Contração',max:1,d:2});
-const W=[[sL.o,nB.i(1)],[sP.o,nB.i(2)],[sA.o,nB.i(3)]].map(([a,b])=>GH.wire(sv,a,b));
-const wBU=GH.wire(sv,nB.o(0),nU.i(0)),wUX=GH.wire(sv,nU.o(0),nX.i(0)),wMX=GH.wire(sv,mX.o,nX.i(1)),wXY=GH.wire(sv,nX.o(0),nY.i(0)),wMY=GH.wire(sv,mY.o,nY.i(1)),wYK=GH.wire(sv,nY.o(0),nK.i(0)),wSK=GH.wire(sv,sK.o,nK.i(1));
-const wIn=GH.inW(sv,nB.i(0),'setores'),wOut=GH.wire(sv,nK.o(0),[1620,760],'superfície',1450,748);
-const NODES=[nB,nU,nX,nY,nK];
-GH.mini(9);
-const ST=[5,9.5,14,18.5,23.5];
-GH.run({stops:ST,
+const {seg,io,lerp,win,el}=GH,$=GH.$,S=CENA,geo=$('geo');
+const P=S.P(S.ISO);
+// colunas do bloco 8 (primeiro quadro) e o seu destino: a face frontal de cada caixa
+const CO=S.colunas($('col'));
+const G0=.55,face=k=>{const b=S.BOX.find(x=>x[5]===k),[x0,x1,y0,y1,h]=b,mx=(x0+x1)/2,my=(y0+y1)/2,ox=mx/42*7,oy=my/30*6;
+  const a=mx+ox+(x0-mx)*G0,bb=mx+ox+(x1-mx)*G0,c0=my+oy+(y0-my)*G0,c1=my+oy+(y1-my)*G0,yS=P.ca>0?c1:c0,z=h*G0;
+  return [P(a,yS,z),P(bb,yS,z),P(bb,yS,0),P(a,yS,0)]};
+const MO=CO.map(o=>({o,to:face(o.c.k),e:el('path',{fill:o.c.c,opacity:0},$('mo'))}));
+// definição do Grasshopper, que entra pela esquerda
+const DF=S.def($('sv'));
+GH.run({stops:[5,9.5,14,18.5,23.5],
+ titles:[[0,'Programa e quadro de áreas','O programa'],[.5,'Concepção da forma','A forma']],
  narr:['A forma começa pelo programa: um volume para cada setor, do tamanho que o programa pede.',
   'Os volumes se juntam num só. Ensino, pesquisa e comércio passam a dividir o mesmo teto.',
   'Um primeiro corte curvo dá movimento ao volume num sentido.',
   'O segundo corte vem no sentido oposto, e a cobertura ganha curvatura nos dois sentidos.',
   'Por fim, as curvas se contraem e formam picos. A cobertura de madeira acompanha o perfil dos morros.'],
  frame(t){
-  const si=ST.findIndex(s=>t<=s+1e-4);
-  NODES.forEach((n,i)=>{n.show(seg(t,.3+i*.15,.7+i*.15));n.lit(i===si&&t>.8?1:0)});
-  [sL,sP,sA].forEach((s,i)=>s.g.style.opacity=seg(t,.2+i*.1,.6+i*.1));
-  mX.g.style.opacity=seg(t,9.7,10.1);mY.g.style.opacity=seg(t,14.2,14.6);sK.g.style.opacity=seg(t,18.7,19.1);
-  wIn.set(io(seg(t,.1,.7)));W.forEach((w,i)=>w.set(io(seg(t,.6+i*.15,1.2+i*.15))));
-  wBU.set(io(seg(t,5.2,5.8)));wUX.set(io(seg(t,9.7,10.3)));wMX.set(io(seg(t,10.1,10.6)));wXY.set(io(seg(t,14.2,14.8)));wMY.set(io(seg(t,14.6,15.1)));wYK.set(io(seg(t,18.7,19.3)));wSK.set(io(seg(t,19.1,19.6)));
-  const g=io(seg(t,1.2,4.2)),u=io(seg(t,5.8,8.2));
-  sL.set(30*g);sP.set(40*g);sA.set(7*g);
+  // 9.1 as colunas giram e ganham altura, virando caixas; a definição entra pela esquerda
+  const lb=1-seg(t,.2,.8),mk=io(seg(t,1,2.4)),bx=seg(t,2.2,2.8);
+  CO.forEach((o,i)=>{[o.val,o.nm,o.et,...o.E].forEach(e=>e.setAttribute('opacity',lb));o.r.setAttribute('opacity',t<1?1:0);
+    const c=o.c,R=[[c.x,c.y],[c.x+c.w,c.y],[c.x+c.w,720],[c.x,720]],to=MO[i].to,p=R.map((q,j)=>[lerp(q[0],to[j][0],mk),lerp(q[1],to[j][1],mk)]);
+    MO[i].e.setAttribute('d','M'+p.map(q=>q.join(' ')).join('L')+'Z');MO[i].e.setAttribute('opacity',t>=1?1-bx:0)});
+  DF.g.setAttribute('transform',`translate(${-560*(1-io(seg(t,.4,1.8)))} 0)`);
+  const si=[5,9.5,14,18.5,23.5].findIndex(s=>t<=s+1e-4),cur=si<4?si:(t<22.4?4:5);
+  const g=lerp(G0,1,io(seg(t,2.4,4.2))),u=io(seg(t,5.8,8.2)),mo=seg(t,8.2,8.8);
   const wob=(a,b)=>.22*Math.sin((t-a)*5)*win(t,a,a+.4,b-.6,b);
   const kx=Math.max(0,io(seg(t,10.8,13.2))+wob(10.8,13.4)),ky=Math.max(0,io(seg(t,15.3,17.7))+wob(15.3,17.9)),c=io(seg(t,19.6,22));
-  mX.set(q=>kx*fx(q,c));mY.set(q=>ky*fy(q,c));sK.set(c);
-  const mo=seg(t,8.2,8.8);
-  geo.innerHTML=floor+`<path d="${hills}" fill="#002E27" opacity="${(.13*seg(t,20.6,22.2)).toFixed(3)}"/>`+(mo<1?`<g opacity="${(1-mo).toFixed(3)}">${boxes(g,u)}</g>`:'')+(mo>0?`<g opacity="${mo.toFixed(3)}">${mesh(kx,ky,c)}</g>`:'');
-  wOut.set(io(seg(t,22.4,23.3)));
+  DF.set({sl:[42*g,40*g,lerp(4.5*g,5,u)],kx,ky,c,
+    w:[[1.6,2.2],[1.7,2.3],[1.8,2.4],[5.2,5.8],[9.7,10.3],[10.1,10.6],[14.2,14.8],[14.6,15.1],[18.7,19.3],[19.1,19.6],[22.2,22.8]].map(([a,b])=>io(seg(t,a,b))),
+    st:[0,1,2,3,4,5].map(i=>i===cur?1:i<cur?2:0),sn:Array(6).fill(1),ss:1,mx:seg(t,9.7,10.1),my:seg(t,14.2,14.6),sk:seg(t,18.7,19.1)});
+  geo.innerHTML=t<2.2?S.grid(P,.1*seg(t,1.2,2.2)):S.forma(P,{g,u,mo,kx,ky,c,hills:seg(t,20.6,22.2)});
+  if(t>=2.2&&t<2.8)geo.lastChild.setAttribute('opacity',bx);
  }});
 }
 </script>

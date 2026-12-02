@@ -4,8 +4,8 @@
 (()=>{
 const NS='http://www.w3.org/2000/svg',G=window.GH={};
 const C=G.C={f:'#002E27',m:'#D4940A',l:'#F5F0E2',b:'#E8D8B4',p:'#F3E3A6',g:'#9FB3A8',w:'#C79A5E'};
-// Cores de setor (ajustar aqui para igualar ao bloco 4)
-G.SET={convivencia:'#D4940A',comercio:'#C0623B',ensino:'#4F7A4A',pesquisa:'#2F6E73',administracao:'#8C7A5B',feira:'#E3B54A'};
+// Cores de setor: mesmas famílias do bloco 4 e da setorização (Fig. 62), mais saturadas para ler sobre o linho
+G.SET={convivencia:'#C9B48E',comercio:'#E6B656',ensino:'#86B3AE',pesquisa:'#7E9F7E',administracao:'#D49576',feira:'#E9C46A'};
 const clamp=G.clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const seg=G.seg=(t,a,b)=>clamp((t-a)/(b-a));
 G.io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;G.out=x=>1-Math.pow(1-x,3);
@@ -23,12 +23,14 @@ const grip=(g,x,y)=>el('circle',{cx:x,cy:y,r:5,fill:C.l,stroke:C.m,'stroke-width
 G.node=(p,{x,y,w=150,t,ins=[],outs=[]})=>{
   const n=Math.max(ins.length,outs.length,1),h=40+n*22,g=el('g',{},p),gy=i=>y+46+i*22;
   const hl=el('rect',{x:x-5,y:y-5,width:w+10,height:h+10,rx:10,fill:'none',stroke:C.m,'stroke-width':3,opacity:0},g);
-  el('rect',{x,y,width:w,height:h,rx:6,fill:C.f},g);
-  tx(g,x+w/2,y+21,t,{class:'tn','text-anchor':'middle'});
+  const bg=el('rect',{x,y,width:w,height:h,rx:6,fill:C.f},g);
+  const tt=tx(g,x+w/2,y+21,t,{class:'tn','text-anchor':'middle'});
   el('line',{x1:x+8,x2:x+w-8,y1:y+31,y2:y+31,stroke:C.l,'stroke-opacity':.2},g);
   ins.forEach((s,i)=>{grip(g,x,gy(i));tx(g,x+11,gy(i)+4,s,{class:'tg'})});
   outs.forEach((s,i)=>{grip(g,x+w,gy(i));tx(g,x+w-11,gy(i)+4,s,{class:'tg','text-anchor':'end'})});
-  return {g,i:k=>[x,gy(k)],o:k=>[x+w,gy(k)],lit:v=>hl.setAttribute('opacity',v),show:v=>{g.style.opacity=v}};
+  // estado: 0 a seguir · 1 etapa atual (mostarda) · 2 já vista (cinza-esverdeado)
+  const st=s=>{if(st.s===s)return;st.s=s;bg.setAttribute('fill',[C.f,C.m,'#6F8C80'][s]);tt.style.fill=s===1?C.f:''};
+  return {g,i:k=>[x,gy(k)],o:k=>[x+w,gy(k)],lit:v=>hl.setAttribute('opacity',v),st,show:v=>{g.style.opacity=v}};
 };
 G.wire=(p,a,b,lab,lx,ly)=>{
   const dx=Math.max(40,Math.abs(b[0]-a[0])*.5);
@@ -106,11 +108,15 @@ const grid=()=>{if(cal){cal.remove();cal=null;return}cal=el('g',{class:'cal'},G.
     el('line',{x1:a,y1:b,x2:c,y2:d},cal);el('line',{x1:e,y1:h,x2:k,y2:m},cal);tx(cal,a+2,b+12,(i/10).toFixed(1));tx(cal,e+2,h-3,(i/10).toFixed(1))}})};
 
 // ---------- linha do tempo (mesmo protocolo dos blocos 1 a 6)
-G.run=({stops,narr=[],frame})=>{
-  const DUR=stops[stops.length-1],wrap=$('wrap'),cap=$('cap'),T=document.querySelector('.ttl'),ln=T&&T.querySelector('.ln');
+// título: [[t, kicker, título], ...]; o primeiro é o do bloco anterior (primeiro quadro idêntico)
+G.titles=L=>{const k=document.querySelector('.ttl .k'),h=document.querySelector('.ttl h2');
+  return t=>{let i=0;L.forEach((e,j)=>{if(t>=e[0])i=j});const e=L[i];if(k.textContent!==e[1])k.textContent=e[1];if(h.textContent!==e[2])h.textContent=e[2];
+    let o=1;L.forEach((e,j)=>{if(j)o=Math.min(o,clamp(Math.abs(t-e[0])/.22))});k.style.opacity=.75*o;h.style.opacity=o}};
+G.run=({stops,narr=[],frame,titles})=>{
+  const DUR=stops[stops.length-1],wrap=$('wrap'),cap=$('cap'),TT=titles?G.titles(titles):null;
   let t0=0,paused=true,tN=0,si=0,started=false;
   const fit=()=>{wrap.style.transform=`scale(${Math.min(innerWidth/1600,innerHeight/900)})`};addEventListener('resize',fit);fit();
-  const draw=t=>{if(T){T.style.opacity=G.out(seg(t,.1,.8));ln.style.transform=`scaleX(${G.out(seg(t,.4,1.2))})`}
+  const draw=t=>{if(TT)TT(t);
     frame(t);let k=stops.findIndex(s=>t<=s+1e-4);if(k<0)k=stops.length-1;const s=narr[k]||'';if(cap.textContent!==s)cap.textContent=s};
   const loop=now=>{if(!paused){tN=(now-t0)/1000;if(tN>=stops[si]){tN=stops[si];paused=true;parent.postMessage({step:si+1,of:stops.length},'*')}}draw(tN);requestAnimationFrame(loop)};
   const go=()=>{if(!started){started=true;paused=false;t0=performance.now();return}

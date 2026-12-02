@@ -11,7 +11,9 @@ Este repositório é o histórico da apresentação publicada como artifact no C
 index.html        casca: navegação, contador e menu; lê blocos.json e abre cada bloco num iframe
 blocos.json       ordem dos blocos: {arquivo, nome, passos, fade}
 blocos/b1–b13     um arquivo por bloco
-blocos/gh.js/.css base comum dos blocos 7 a 13 (nodes, fios, sliders, mini-mapa, linha do tempo)
+blocos/gh.js/.css base comum dos blocos 7 a 13 (título, linha do tempo, figuras, setas; nodes do bloco 9)
+blocos/imp.js     planta de implantação com setas e manchas (blocos 7 e 8)
+blocos/cena.js    modelo 3D ilustrativo e câmeras (blocos 8 a 13): caixas, cobertura, sheds, pórticos
 blocos/img4       camadas do bloco 4 · blocos/img6 imagens do bloco 6 · blocos/img figuras dos blocos 7 a 13
 ```
 
@@ -23,8 +25,8 @@ blocos/img4       camadas do bloco 4 · blocos/img6 imagens do bloco 6 · blocos
 | 4 | Conceito e partido | 5 |
 | 5 | Território e lote | 4 |
 | 6 | Lote e intervenção | 8 |
-| 7 | Programa | 4 |
-| 8 | Implantação | 4 |
+| 7 | Implantação | 4 |
+| 8 | Programa | 4 |
 | 9 | Forma | 5 |
 | 10 | Folha | 3 |
 | 11 | Térreo | 4 |
@@ -43,8 +45,13 @@ e acessar `http://localhost:8000`. Um bloco isolado: `#b1` a `#b13` no fim do en
 
 Comandos: clique, →, espaço, Enter ou Page Down avançam; ← volta; **L** liga a narração; **G** (bloco aberto sozinho) mostra a grade para calibrar setas e destaques.
 
+## Passagens entre blocos
+
+Cada bloco começa exatamente no último quadro do anterior (mesmas imagens, posições e título) e transforma esse desenho no próximo. Ao mexer no fim de um bloco, conferir o começo do seguinte.
+
 ## Como editar
 
 - Incluir, tirar ou reordenar blocos: só `blocos.json`.
-- Setas e destaques sobre figuras (blocos 8, 11, 12 e 13): objeto `CFG`/`LAY` no topo do bloco, em coordenadas 0–1 da figura.
-- Cores de setor dos blocos 7 a 13: `GH.SET` em `blocos/gh.js`.
+- Setas e manchas da implantação: `CFG` em `blocos/imp.js` (coordenadas 0–1 da Fig. 59).
+- Destaques do térreo: `CFG` em `blocos/b11.html`; posições nos cortes: `CENA.CORTE` em `blocos/cena.js`; camadas da explodida: `LAY` em `blocos/b13.html`.
+- Cores de setor: `GH.SET` em `blocos/gh.js`.
