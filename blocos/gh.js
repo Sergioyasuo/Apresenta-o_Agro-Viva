@@ -107,6 +107,10 @@ const grid=()=>{if(cal){cal.remove();cal=null;return}cal=el('g',{class:'cal'},G.
   G.figs.forEach(f=>{if(f.d.style.opacity<.05)return;for(let i=0;i<=10;i++){const[a,b]=f.at(i/10,0),[c,d]=f.at(i/10,1),[e,h]=f.at(0,i/10),[k,m]=f.at(1,i/10);
     el('line',{x1:a,y1:b,x2:c,y2:d},cal);el('line',{x1:e,y1:h,x2:k,y2:m},cal);tx(cal,a+2,b+12,(i/10).toFixed(1));tx(cal,e+2,h-3,(i/10).toFixed(1))}})};
 
+// ---------- quadro de outro bloco, congelado no instante t (mesma página, mesmas fontes)
+G.congela=(src,t)=>{const f=document.createElement('iframe');f.src=src;f.setAttribute('tabindex','-1');f.setAttribute('aria-hidden','true');
+  Object.assign(f.style,{position:'absolute',left:0,top:0,width:'1600px',height:'900px',border:0,pointerEvents:'none'});G.stage.insertBefore(f,G.stage.firstChild);
+  const go=()=>{try{const w=f.contentWindow;if(w.__frame&&w.document.fonts)w.document.fonts.ready.then(()=>w.__frame(t));else setTimeout(go,60)}catch(e){}};f.addEventListener('load',go);return f};
 // ---------- linha do tempo (mesmo protocolo dos blocos 1 a 6)
 // título: [[t, kicker, título], ...]; o primeiro é o do bloco anterior (primeiro quadro idêntico)
 G.titles=L=>{const k=document.querySelector('.ttl .k'),h=document.querySelector('.ttl h2');

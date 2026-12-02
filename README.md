@@ -24,9 +24,9 @@ blocos/img4       camadas do bloco 4 · blocos/img6 imagens do bloco 6 · blocos
 | 3 | Trajetória da banana | 1 |
 | 4 | Conceito e partido | 5 |
 | 5 | Território e lote | 4 |
-| 6 | Lote e intervenção | 8 |
-| 7 | Implantação | 4 |
-| 8 | Programa | 4 |
+| 6 | Programa (`b8.html`) | 4 |
+| 7 | Lote e intervenção (`b6.html`) | 8 |
+| 8 | Implantação (`b7.html`) | 4 |
 | 9 | Forma | 5 |
 | 10 | Folha | 3 |
 | 11 | Térreo | 4 |
@@ -47,7 +47,9 @@ Comandos: clique, →, espaço, Enter ou Page Down avançam; ← volta; **L** li
 
 ## Passagens entre blocos
 
-Cada bloco começa exatamente no último quadro do anterior (mesmas imagens, posições e título) e transforma esse desenho no próximo. Ao mexer no fim de um bloco, conferir o começo do seguinte.
+Cada bloco começa exatamente no último quadro do anterior (mesmas imagens, posições e título) e transforma esse desenho no próximo. Programa e Lote e intervenção começam com o bloco anterior carregado e congelado no último quadro (`GH.congela`), que se dissolve.
+
+A ordem segue o `blocos.json`; os nomes dos arquivos não indicam a posição. Ao mexer no fim de um bloco, conferir o começo do seguinte.
 
 ## Como editar
 

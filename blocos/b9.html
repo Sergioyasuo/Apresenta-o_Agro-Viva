@@ -6,50 +6,65 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gh.css">
+<style>
+#axo,#f59{position:absolute;left:0;top:0;transform-origin:0 0;mix-blend-mode:multiply}
+#axo{width:1310px;height:822px}
+#axo img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+#f59{width:1000px;height:686.5px;opacity:0}
+#trail{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:center;align-items:center;gap:14px;font:500 19px 'Inter Tight',sans-serif}
+#trail span{opacity:.85}
+#trail b{width:34px;height:2px;background:var(--f);opacity:.3}
+#leg{position:absolute;left:72px;top:214px;display:grid;gap:6px;font:500 19px/1.2 'Inter Tight',sans-serif}
+#leg div{display:flex;gap:12px;align-items:center;opacity:0}
+#leg b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--f);color:var(--l);font:600 14px 'Inter Tight',sans-serif;transition:background .4s}
+#leg div.hot{color:var(--m)}#leg div.hot b{background:var(--m)}
+#ov text.a{font:600 17px 'Inter Tight',sans-serif}
+#ov text.s{font:400 15px 'Inter Tight',sans-serif}
+</style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="geo"></g><g id="col"></g><g id="mo"></g></svg>
-  <div class="ttl"><p class="k">Programa e quadro de áreas</p><h2>O programa</h2><span class="ln"></span></div>
+  <div id="axo" aria-label="Isométrica do conjunto"><img src="img6/s1.webp" alt=""><img src="img6/s2.webp" alt=""><img src="img6/s3.webp" alt=""><img src="img6/s4.webp" alt=""><img src="img6/s5.webp" alt=""><img src="img6/s6.webp" alt=""></div>
+  <img id="f59" src="img/fig59.webp" alt="Fig. 59 · Planta de implantação">
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="pat"></g><g id="geo"></g><g id="ov"></g><g id="mo"></g></svg>
+  <div class="ttl"><p class="k">Planta de implantação</p><h2>Implantação</h2><span class="ln"></span></div>
+  <div id="leg"></div>
+  <div id="trail" style="opacity:0"><span>Praça de chegada</span><b></b><span>Estacionamento</span><b></b><span>Agro-Viva</span><b></b><span>Praça agrícola</span><b></b><span>Bananal</span></div>
   <div class="grain"></div><div id="cap" aria-live="polite"></div>
 </div></div>
 <script src="gh.js"></script>
+<script src="imp.js"></script>
 <script src="cena.js"></script>
 <script>
 {
 const {seg,io,lerp,win,el}=GH,$=GH.$,S=CENA,geo=$('geo');
 const P=S.P(S.ISO);
-// colunas do bloco 8 (primeiro quadro) e o seu destino: a face frontal de cada caixa
-const CO=S.colunas($('col'));
-const G0=.55,face=k=>{const b=S.BOX.find(x=>x[5]===k),[x0,x1,y0,y1,h]=b,mx=(x0+x1)/2,my=(y0+y1)/2,ox=mx/42*7,oy=my/30*6;
-  const a=mx+ox+(x0-mx)*G0,bb=mx+ox+(x1-mx)*G0,c0=my+oy+(y0-my)*G0,c1=my+oy+(y1-my)*G0,yS=P.ca>0?c1:c0,z=h*G0;
-  return [P(a,yS,z),P(bb,yS,z),P(bb,yS,0),P(a,yS,0)]};
-const MO=CO.map(o=>({o,to:face(o.c.k),e:el('path',{fill:o.c.c,opacity:0},$('mo'))}));
+// primeiro quadro: a implantação do bloco 7; o contorno do edifício vira a base do volume
+const FOOT=[P(-42,-30),P(42,-30),P(42,30),P(-42,30)],B0=IMP.man[0].p,MOR=el('path',{fill:'#002E27','fill-opacity':.6},$('mo'));
 // definição do Grasshopper, que entra pela esquerda
 const DF=S.def($('sv'));
 GH.run({stops:[5,9.5,14,18.5,23.5],
- titles:[[0,'Programa e quadro de áreas','O programa'],[.5,'Concepção da forma','A forma']],
+ titles:[[0,'Planta de implantação','Implantação'],[.5,'Concepção da forma','A forma']],
  narr:['A forma começa pelo programa: um volume para cada setor, do tamanho que o programa pede.',
   'Os volumes se juntam num só. Ensino, pesquisa e comércio passam a dividir o mesmo teto.',
   'Um primeiro corte curvo dá movimento ao volume num sentido.',
   'O segundo corte vem no sentido oposto, e a cobertura ganha curvatura nos dois sentidos.',
   'Por fim, as curvas se contraem e formam picos. A cobertura de madeira acompanha o perfil dos morros.'],
  frame(t){
-  // 9.1 as colunas giram e ganham altura, virando caixas; a definição entra pela esquerda
-  const lb=1-seg(t,.2,.8),mk=io(seg(t,1,2.4)),bx=seg(t,2.2,2.8);
-  CO.forEach((o,i)=>{[o.val,o.nm,o.et,...o.E].forEach(e=>e.setAttribute('opacity',lb));o.r.setAttribute('opacity',t<1?1:0);
-    const c=o.c,R=[[c.x,c.y],[c.x+c.w,c.y],[c.x+c.w,720],[c.x,720]],to=MO[i].to,p=R.map((q,j)=>[lerp(q[0],to[j][0],mk),lerp(q[1],to[j][1],mk)]);
-    MO[i].e.setAttribute('d','M'+p.map(q=>q.join(' ')).join('L')+'Z');MO[i].e.setAttribute('opacity',t>=1?1-bx:0)});
+  // 9.1 a planta clareia; o contorno do edifício vira a base e se abre nas caixas dos setores
+  const F=IMP.FIM,f0=seg(t,.2,.8);
+  IMP.draw(Object.assign({},F,{f59:1-seg(t,.3,1.4),leg:9*(1-f0),fa:F.fa*(1-f0),lab:F.lab,man:F.man.map((v,i)=>i===0?(t<.4?1:0):1-seg(t,.3,1))}));
+  const mk=io(seg(t,.4,1.8)),bx=seg(t,1.8,2.3);
+  MOR.setAttribute('d','M'+B0.map((q,j)=>[lerp(q[0],FOOT[j][0],mk),lerp(q[1],FOOT[j][1],mk)].map(v=>v.toFixed(1)).join(' ')).join('L')+'Z');MOR.setAttribute('opacity',t>=.4?1-bx:0);
   DF.g.setAttribute('transform',`translate(${-560*(1-io(seg(t,.4,1.8)))} 0)`);
   const si=[5,9.5,14,18.5,23.5].findIndex(s=>t<=s+1e-4),cur=si<4?si:(t<22.4?4:5);
-  const g=lerp(G0,1,io(seg(t,2.4,4.2))),u=io(seg(t,5.8,8.2)),mo=seg(t,8.2,8.8);
+  const k1=io(seg(t,1.8,3.6)),g=1,u=t<5?1-io(seg(t,2,3.2)):io(seg(t,5.8,8.2)),mo=seg(t,8.2,8.8),zf=io(seg(t,1.8,3.2));
   const wob=(a,b)=>.22*Math.sin((t-a)*5)*win(t,a,a+.4,b-.6,b);
   const kx=Math.max(0,io(seg(t,10.8,13.2))+wob(10.8,13.4)),ky=Math.max(0,io(seg(t,15.3,17.7))+wob(15.3,17.9)),c=io(seg(t,19.6,22));
-  DF.set({sl:[42*g,40*g,lerp(4.5*g,5,u)],kx,ky,c,
+  DF.set({sl:[42*k1,40*k1,t<5?4.5*k1:lerp(4.5,5,u)],kx,ky,c,
     w:[[1.6,2.2],[1.7,2.3],[1.8,2.4],[5.2,5.8],[9.7,10.3],[10.1,10.6],[14.2,14.8],[14.6,15.1],[18.7,19.3],[19.1,19.6],[22.2,22.8]].map(([a,b])=>io(seg(t,a,b))),
     st:[0,1,2,3,4,5].map(i=>i===cur?1:i<cur?2:0),sn:Array(6).fill(1),ss:1,mx:seg(t,9.7,10.1),my:seg(t,14.2,14.6),sk:seg(t,18.7,19.1)});
-  geo.innerHTML=t<2.2?S.grid(P,.1*seg(t,1.2,2.2)):S.forma(P,{g,u,mo,kx,ky,c,hills:seg(t,20.6,22.2)});
-  if(t>=2.2&&t<2.8)geo.lastChild.setAttribute('opacity',bx);
+  geo.innerHTML=t<1.8?S.grid(P,.1*seg(t,1,1.8)):S.forma(P,{g,u,mo,kx,ky,c,zf,hills:seg(t,20.6,22.2),gridop:seg(t,1,1.8)});
  }});
 }
 </script>

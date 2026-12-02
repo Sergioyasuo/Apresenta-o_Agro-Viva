@@ -82,7 +82,7 @@ S.morros=(op)=>{let d='M700 470';for(let i=0;i<=22;i++){const x=700+i*40,y=372-6
 // f: {g crescimento, u união, mo (0 caixas → 1 volume), kx, ky, c, gs (sheds), hills, op, wall, grid}
 S.forma=(P,f)=>{const al=f.alpha??1;if(al<=0)return '';let s=f.grid===false?'':S.grid(P,.1*(f.gridop??1));if(f.hills>0)s=S.morros(.13*f.hills)+s;
   if(f.mo<1){const B=S.BOX.map(([x0,x1,y0,y1,h,k])=>{const mx=(x0+x1)/2,my=(y0+y1)/2,ox=mx/42*7*(1-f.u),oy=my/30*6*(1-f.u),g=f.g,
-      a=mx+ox+(x0-mx)*g,b=mx+ox+(x1-mx)*g,c0=my+oy+(y0-my)*g,c1=my+oy+(y1-my)*g;return S.box(P,[a,b,c0,c1],0,lerp(h*g,S.H,f.u),hx(GH.SET[k]),1)});
+      a=mx+ox+(x0-mx)*g,b=mx+ox+(x1-mx)*g,c0=my+oy+(y0-my)*g,c1=my+oy+(y1-my)*g;return S.box(P,[a,b,c0,c1],0,Math.max(.05,lerp(h*g,S.H,f.u)*(f.zf??1)),hx(GH.SET[k]),1)});
     s+=`<g opacity="${(1-f.mo).toFixed(3)}">${B.sort((a,b)=>a.d-b.d).map(b=>b.s).join('')}</g>`}
   if(f.mo>0){const B=S.BOX.map(([x0,x1,y0,y1,h,k])=>S.box(P,[x0,x1,y0,y1],0,.8,hx(GH.SET[k]),1));
     s+=`<g opacity="${f.mo.toFixed(3)}">${B.sort((a,b)=>a.d-b.d).map(b=>b.s).join('')}${S.roof(P,{kx:f.kx,ky:f.ky,c:f.c,g:f.gs||0,z0:.8,op:f.op??1,wall:f.wall??1})}</g>`}

@@ -124,7 +124,12 @@ const NAR=[[0,8,'O lote fica na Rua Joaquim Regino, nº 1505. Antes da interven�
  [15.5,19.1,'A primeira camada da proposta é a praça de chegada.'],[19.1,22.2,'Em seguida, o estacionamento.'],[22.2,25.3,'O edifício do Agro-Viva.'],[25.3,28.4,'A praça agrícola.'],[28.4,31.5,'E o bananal, que ocupa a encosta.'],
  [31.5,36,'O conjunto completo: o pedestre chega pela praça de chegada, e os veículos entram pelo estacionamento.']];
 
+// passagem: o primeiro quadro é o último do bloco Programa (b8.html), carregado e congelado; some no primeiro segundo
+const PV=(()=>{const f=document.createElement('iframe');f.src='b8.html#fim';f.setAttribute('tabindex','-1');f.setAttribute('aria-hidden','true');
+  Object.assign(f.style,{position:'absolute',left:0,top:0,width:'1600px',height:'900px',border:0,pointerEvents:'none',zIndex:6});$('stage').appendChild(f);
+  const go=()=>{try{const w=f.contentWindow;if(w.__frame)w.document.fonts.ready.then(()=>w.__frame(17.5));else setTimeout(go,60)}catch(e){}};f.addEventListener('load',go);return f})();
 function frame(t){
+  PV.style.opacity=1-seg(t,.2,.9);PV.style.visibility=t>.9?'hidden':'visible';
   const T=$('T');T.style.opacity=out(seg(t,.2,.9));T.querySelector('.ln').style.transform=`scaleX(${out(seg(t,.5,1.3))})`;
   const kick=t<8.2?'O local de intervenção':t<15.6?'Preexistências':'A intervenção';if($('kick').textContent!==kick)$('kick').textContent=kick;
   const ht=t<15.6?'O lote existente':t<31.6?'A proposta':'O conjunto';if($('ht').textContent!==ht)$('ht').textContent=ht;
