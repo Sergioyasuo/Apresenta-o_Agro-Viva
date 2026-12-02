@@ -8,8 +8,9 @@ const CFG={
   ped:[[.219,.402]],                                   // a seta de pedestres continua reta, no mesmo eixo, até a fachada oeste
   trono:[[.232,.742]],                                 // a seta de veículos segue pela via até a bifurcação
   ramos:[
-    [[.232,.742],[.243,.72],[.244,.68],[.245,.645],[.252,.625],[.265,.612],[.30,.608]], // doca: sobe pela curva da via da praça de embarque
-    [[.232,.742],[.28,.737],[.33,.73],[.362,.726],[.374,.712],[.376,.69],[.376,.557]]], // estacionamento: segue pela via e vira à esquerda até o Agro-Viva
+    [[.232,.742],[.243,.739],[.245,.70],[.245,.645],[.25,.615],[.27,.608],[.317,.608],[.317,.557]], // doca: sobe pela curva da via da praça de embarque, segue e vira para o edifício
+    [[.232,.742],[.30,.734],[.362,.727],[.376,.715],[.376,.68],[.376,.557]]], // estacionamento: segue pela via e vira à esquerda até o Agro-Viva
+  // as viradas são arredondadas (Chaikin, `liso`)
   fundos:[[.60,.368],[.557,.368]],                     // seta curta: acesso dos fundos pela praça agrícola
   nums:[[.171,.416],[.111,.215],[.125,.588],[.383,.314],[.29,.67],[.43,.65],[.565,.432],[.801,.432],[.414,.21]], // números da legenda na planta (1 a 9), posições da prancha A1
   pxm:1000/268.1,                                      // escala: px do palco por metro (Fig. 59 inteira = 268,1 m, como na prancha A1 em 1:500)
@@ -78,8 +79,9 @@ IMP.draw=s=>{
   // traçado parcial: a ponta da seta acompanha o traço enquanto ele cresce
   const cut=(P,v)=>{if(v>=1)return P;const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const m=L[L.length-1]*v,r=[P[0]];
     for(let i=1;i<P.length;i++){if(L[i]<m){r.push(P[i]);continue}const f=(m-L[i-1])/(L[i]-L[i-1]||1);r.push([lerp(P[i-1][0],P[i][0],f),lerp(P[i-1][1],P[i][1],f)]);break}return r};
-  const draw=(e,pts,v)=>{e.setAttribute('d',D(cut(pts.map(PL),Math.max(v,.001))));e.setAttribute('stroke-dashoffset',0);e.setAttribute('opacity',v>.02?fa:0)};
-  const av=s.av||0;RM.forEach((e,i)=>draw(e,CFG.ramos[i],io(seg(av,.5,.8))));draw(aF,CFG.fundos,io(seg(av,.8,1)));
+  const liso=(P,n=4)=>{for(let k=0;k<n;k++){const r=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];r.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}r.push(P[P.length-1]);P=r}return P};
+  const draw=(e,pts,v,sm)=>{if(sm)pts=liso(pts);e.setAttribute('d',D(cut(pts.map(PL),Math.max(v,.001))));e.setAttribute('stroke-dashoffset',0);e.setAttribute('opacity',v>.02?fa:0)};
+  const av=s.av||0;RM.forEach((e,i)=>draw(e,CFG.ramos[i],io(seg(av,.5,.8)),1));draw(aF,CFG.fundos,io(seg(av,.8,1)));
   const[f0x,f0y]=PL(CFG.fundos[0]),[f1x]=PL(CFG.fundos[1]);lF.setAttribute('x',f0x+12);lF.setAttribute('y',f0y+6);lF.setAttribute('opacity',seg(av,.85,1)*fa);
 };
 // estado final do bloco 7 (= primeiro quadro do bloco Forma)
