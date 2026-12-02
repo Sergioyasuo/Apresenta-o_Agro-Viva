@@ -53,9 +53,9 @@ GH.run({stops:[5,9.5,14,18.5,23.5],
  frame(t){
   // 9.1 a planta clareia; o contorno do edifício vira a base e se abre nas caixas dos setores
   const F=IMP.FIM,f0=seg(t,.2,.8);
-  IMP.draw(Object.assign({},F,{f59:1-seg(t,.3,1.4),leg:9*(1-f0),fa:F.fa*(1-f0),lab:F.lab,man:F.man.map((v,i)=>i===0?(t<.4?1:0):1-seg(t,.3,1))}));
+  IMP.draw(Object.assign({},F,{f59:1-seg(t,.3,1.4),leg:9*(1-f0),fa:F.fa*(1-f0),lab:F.lab}));
   const mk=io(seg(t,.4,1.8)),bx=seg(t,1.8,2.3);
-  MOR.setAttribute('d','M'+B0.map((q,j)=>[lerp(q[0],FOOT[j][0],mk),lerp(q[1],FOOT[j][1],mk)].map(v=>v.toFixed(1)).join(' ')).join('L')+'Z');MOR.setAttribute('opacity',t>=.4?1-bx:0);
+  MOR.setAttribute('d','M'+B0.map((q,j)=>[lerp(q[0],FOOT[j][0],mk),lerp(q[1],FOOT[j][1],mk)].map(v=>v.toFixed(1)).join(' ')).join('L')+'Z');MOR.setAttribute('opacity',seg(t,.1,.5)*(1-bx));
   DF.g.setAttribute('transform',`translate(${-560*(1-io(seg(t,.4,1.8)))} 0)`);
   const si=[5,9.5,14,18.5,23.5].findIndex(s=>t<=s+1e-4),cur=si<4?si:(t<22.4?4:5);
   const k1=io(seg(t,1.8,3.6)),g=1,u=t<5?1-io(seg(t,2,3.2)):io(seg(t,5.8,8.2)),mo=seg(t,8.2,8.8),zf=io(seg(t,1.8,3.2));

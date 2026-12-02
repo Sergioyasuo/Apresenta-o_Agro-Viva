@@ -37,16 +37,13 @@
 <script>
 {
 const {seg,io}=GH;
-GH.run({stops:[5,9,12.5,17],
+GH.run({stops:[5,9],
  titles:[[0,'A intervenção','O conjunto'],[.6,'Planta de implantação','Implantação']],
- narr:['Vista de cima, a implantação mostra o Agro-Viva entre as edificações que já existem, sem competir com elas.',
-  'São três acessos. A praça de chegada é a entrada principal de pedestres; os fundos levam ao bananal; o estacionamento chega direto à feira.',
-  'O abastecimento chega pela doca, junto à cozinha. Veículos de serviço e pedestres não se cruzam.',
-  'O bananal acompanha a encosta e envolve o conjunto. O edifício fica dentro da plantação.'],
+ narr:['Vista de cima, a implantação mostra o Agro-Viva entre as edificações que já existem. O conjunto recebe pedestres pela praça de chegada e veículos pelo estacionamento.',
+  'O Agro-Viva se abre para todos os lados: pela praça de chegada, pela rua, pelo estacionamento e pelos fundos, vindo da praça agrícola. Os veículos seguem até a feira.'],
  frame(t){
-  IMP.draw({k:io(seg(t,.6,3.2)),trail:1-seg(t,.1,.6),axo:1-seg(t,2.2,3.4),f59:seg(t,1.2,3),leg:seg(t,2.8,4.8)*9,hot:t>12.7,
-    fa:1-.62*seg(t,12.6,13.2),lab:1-.6*seg(t,3.4,4),ext:io(seg(t,6.2,7.2)),fundos:io(seg(t,5.3,6.3)),doca:io(seg(t,9.3,10.4)),
-    man:[3,0,1,2,3].map(j=>seg(t,13+j*.5,13.6+j*.5))});
+  IMP.draw({k:io(seg(t,.6,3.2)),trail:1-seg(t,.1,.6),axo:1-seg(t,2.2,3.4),f59:seg(t,1.2,3),leg:seg(t,2.8,4.8)*9,
+    fa:1,lab:1-.6*seg(t,5.2,5.8),ext:io(seg(t,6.4,7.4)),av:seg(t,5.4,8.4)});
  }});
 }
 </script>
