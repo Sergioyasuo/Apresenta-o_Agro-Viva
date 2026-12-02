@@ -41,43 +41,37 @@ const tf=(rz,rx,ty)=>`translateY(${ty}px) perspective(${PP}px) rotateX(${rx}deg)
 const pj=([x,y],rz,rx,ty)=>{const a=rz*Math.PI/180,dx0=x-O[0],dy0=y-O[1],dx=dx0*Math.cos(a)-dy0*Math.sin(a),dy=dx0*Math.sin(a)+dy0*Math.cos(a),r=rx*Math.PI/180,z=dy*Math.sin(r),k=PP/(PP-z);return[O[0]+dx*k,O[1]+dy*Math.cos(r)*k+ty]};
 [F61,F62].forEach(f=>{f.d.style.transformOrigin=`${O[0]-f.r[0]}px ${O[1]-f.r[1]}px`});
 const LA=[[700,460],[1300,460]],LB=[[1000,240],[1000,680]];
-const lA=el('path',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',fill:'none'},ov),lB=el('path',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',fill:'none'},ov);
-const tA=tx(ov,0,0,'A',{class:'tb',fill:C.m,opacity:0}),tB=tx(ov,0,0,'B',{class:'tb',fill:C.m,opacity:0});
+const lA=el('path',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',fill:'none'},ov);
+const tA=tx(ov,0,0,'A',{class:'tb',fill:C.m,opacity:0});
 // corte que sobe a partir da linha: começa do tamanho da linha, sem altura
 const rise=(F,box,chao,k,c0,len)=>{const ox=box[2]/2,oy=chao*box[3];F.d.style.transformOrigin=`${ox}px ${oy}px`;
   const cx=box[0]+ox,s=lerp(len/box[2],1,k);F.d.style.transform=`translate(${lerp(c0[0]-cx,0,k)}px,${lerp(c0[1]-640,0,k)}px) scale(${s},${k})`};
-// cotas e eixo no Corte B
-const ax=el('line',{stroke:C.f,'stroke-width':2,'stroke-dasharray':'12 6 3 6',opacity:0},ov),dim=el('g',{opacity:0},ov);
-const dP=[0,1].map(()=>el('path',{fill:'none',stroke:C.f,'stroke-width':1.6},dim)),dT=[0,1].map(()=>tx(dim,0,0,'4,00 m',{class:'alab','text-anchor':'middle',fill:C.f}));
+// eixo no Corte B
+const ax=el('line',{stroke:C.f,'stroke-width':2,'stroke-dasharray':'12 6 3 6',opacity:0},ov);
 const AG=GH.arrow(ov,'m',4),AR=GH.arrow(ov,'v',4);
-const c1=tx(ov,100,724,"Água: cobertura → calha → condutor junto ao pilar → filtro (descarte da 1ª água) → cisterna → torre d'água",{class:'tv',fill:C.m,opacity:0});
-const c2=tx(ov,100,752,'Ar: tijolo vazado nos sanitários → fresta da laje mais alta',{class:'tl',opacity:0});
+const c2=tx(ov,100,724,'Ar: tijolo vazado nos sanitários → fresta da laje mais alta',{class:'tl',opacity:0});
 const D=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
 GH.run({stops:[6,11,16],
  titles:[[0,'Planta do térreo','O térreo'],[.5,'Cortes A e B','Os cortes']],
- narr:['No corte longitudinal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
-  'O corte transversal mostra a simetria em relação ao eixo central e os beirais de quatro metros que protegem as fachadas.',
-  'A chuva vai da cobertura para a calha, desce rente aos pilares e chega à cisterna, para usos não potáveis. O ar quente sai pela fresta da laje dos sanitários.'],
+ narr:['No corte transversal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
+  'O corte longitudinal mostra a simetria em relação ao eixo central e os beirais de quatro metros que protegem as fachadas.',
+  'O ar quente sai pela fresta da laje dos sanitários.'],
  frame(t){
   // 12.1 fluxos e setores somem; linha A; a planta inclina e o Corte A sobe
   const f0=1-seg(t,.2,1.2);[n58,t58,...LG].forEach(e=>e.setAttribute('opacity',f0));FL.forEach(f=>f.e.style.opacity=f0);NT.style.opacity=f0;
   const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,8.2,8.9)),rx=72*tilt,ty=180*tilt;
   F62.d.style.opacity=f0;F61.d.style.opacity=lerp(1,.35,tilt)*(1-seg(t,11,11.6));
   [F61,F62].forEach(f=>f.d.style.transform=(rx||rz)?tf(rz,rx,ty):'none');
-  const kA=io(seg(t,1.2,2)),kB=io(seg(t,7.6,8.2));
+  const kA=io(seg(t,1.2,2));
   const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),460],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?1-seg(t,7.2,7.6):0);
-  const b0=pj(LB[0],rz,rx,ty),b1=pj([1000,lerp(LB[0][1],LB[1][1],kB)],rz,rx,ty);lB.setAttribute('d',D([b0,b1]));lB.setAttribute('opacity',kB>0?1-seg(t,11,11.6):0);
-  const ta=pj([1316,468],rz,rx,ty),tb=pj([992,224],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,1.8,2.1)*(1-seg(t,7.2,7.6)));
-  tB.setAttribute('x',tb[0]);tB.setAttribute('y',tb[1]);tB.setAttribute('opacity',seg(t,8,8.3)*(1-seg(t,11,11.6)));
+    const ta=pj([1316,468],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,1.8,2.1)*(1-seg(t,7.2,7.6)));
   const rA=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7)));FA.d.style.opacity=rA>0?1:0;rise(FA,BOXA,CFG.chaoA,rA,[1000,640],554);
   const rB=io(seg(t,9.4,10.6));FB.d.style.opacity=rB>0?1:0;rise(FB,BOXB,CFG.chaoB,rB,[1000,640],396);
-  // 12.2 simetria e beirais de 4,00 m
+  // 12.2 simetria
   const[ex,ey0]=FB.at(CFG.eixoB,.3),[,ey1]=FB.at(CFG.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);ax.setAttribute('opacity',seg(t,10.4,10.8));
-  const[q0,q1,q2,q3]=CFG.beiral.map(u=>FB.at(u,CFG.cotaY)[0]),cy=FB.at(0,CFG.cotaY)[1];
-  [[q0,q1],[q2,q3]].forEach(([a,b],i)=>{dP[i].setAttribute('d',`M${a} ${cy-8}V${cy+8}M${a} ${cy}H${b}M${b} ${cy-8}V${cy+8}`);dT[i].setAttribute('x',(a+b)/2);dT[i].setAttribute('y',cy-12)});dim.setAttribute('opacity',seg(t,10.6,11));
   // 12.3 setas de água e de ar
   AG.set(CFG.agua.map(q=>FB.at(...q)),io(seg(t,11.6,13.2)));AR.set(CFG.ar.map(q=>FB.at(...q)),io(seg(t,13.8,14.8)));
-  c1.setAttribute('opacity',seg(t,12,12.5));c2.setAttribute('opacity',seg(t,14,14.5));
+  c2.setAttribute('opacity',seg(t,14,14.5));
  }});
 }
 </script>
