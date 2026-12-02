@@ -6,11 +6,11 @@ const CFG={
   conj:[[[.025,.394],[.10,.394]],[[.03,.752],[.12,.75]]], // acessos do conjunto na planta (pedestres, veículos), como os triângulos da prancha A1
   feira:[[.2,.75],[.3,.735],[.335,.665],[.33,.56],[.31,.44]], // prolongamento da seta de veículos até a feira, pela entrada do estacionamento
   av:[ // acessos do Agro-Viva (passo 2), na ordem em que crescem
-    [[.66,.03],[.645,.16],[.625,.29],[.565,.32]],        // fundos, pela praça agrícola
-    [[.125,.385],[.222,.385]],                           // oeste, pela praça de chegada
-    [[.205,.735],[.235,.67],[.27,.605],[.322,.565]],    // sul, pela praça de embarque
-    [[.405,.64],[.405,.572]]],                           // estacionamento
-  nums:[[.171,.416],[.111,.215],[.125,.588],[.383,.314],[.309,.623],[.378,.644],[.565,.432],[.801,.432],[.414,.21]], // números da legenda na planta (1 a 9), posições da prancha A1
+    [[.66,.03],[.645,.16],[.632,.32],[.60,.368],[.557,.368]],        // fundos: desce pela praça agrícola e entra pela fachada leste
+    [[.04,.397],[.219,.397]],                                        // oeste: da rua, atravessa a praça de chegada
+    [[.11,.765],[.2,.765],[.235,.68],[.27,.632],[.31,.61],[.322,.585],[.322,.557]], // sul: pela via, sobe pela praça de embarque
+    [[.11,.765],[.2,.765],[.30,.75],[.345,.74],[.376,.72],[.376,.557]]], // estacionamento: pela via, sobe pela faixa do estacionamento
+  nums:[[.171,.416],[.111,.215],[.125,.588],[.383,.314],[.29,.67],[.43,.65],[.565,.432],[.801,.432],[.414,.21]], // números da legenda na planta (1 a 9), posições da prancha A1
   pxm:1000/268.1,                                      // escala: px do palco por metro (Fig. 59 inteira = 268,1 m, como na prancha A1 em 1:500)
   norte:[100,712,56],escala:[72,800],                  // norte (centro, tamanho) e início da escala gráfica no palco
   nAng:[15,35.2],                                      // direção do norte da prancha A1 (ponta da barra no quadro 0–100)
