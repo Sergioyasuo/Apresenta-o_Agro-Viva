@@ -1,15 +1,16 @@
 // imp.js · planta de implantação com setas, manchas e legenda (blocos 7 e 8)
-// Estado: {k (0 isométrica → 1 planta), trail, axo, f59 (planta, norte e escala), leg (n itens visíveis, legenda e números na planta), fa (opac. das setas), lab, ext, av (0–1, acessos do Agro-Viva)}
+// Estado: {k (0 isométrica → 1 planta), trail, axo, f59 (planta, norte e escala), leg (n itens visíveis, legenda e números na planta), fa (opac. das setas), lab, av (0–1, acessos do Agro-Viva)}
 (()=>{
 // ---------- CALIBRAR: posições relativas (0 a 1) na Fig. 59. Abrir o bloco sozinho e apertar G.
 const CFG={
   conj:[[[.035,.402],[.08,.402]],[[.104,.751],[.15,.751]]], // acessos do conjunto na planta (pedestres, veículos), como os triângulos da prancha A1
-  feira:[[.2,.75],[.3,.735],[.335,.665],[.33,.56],[.31,.44]], // prolongamento da seta de veículos até a feira, pela entrada do estacionamento
-  av:[ // acessos do Agro-Viva (passo 2), na ordem em que crescem
-    [[.66,.03],[.645,.16],[.632,.32],[.60,.368],[.557,.368]],        // fundos: desce pela praça agrícola e entra pela fachada leste
-    [[.035,.402],[.219,.402]],                                        // oeste: da rua, atravessa a praça de chegada
-    [[.15,.758],[.2,.765],[.235,.68],[.27,.632],[.31,.61],[.322,.585],[.322,.557]], // sul: pela via, sobe pela praça de embarque
-    [[.15,.758],[.2,.765],[.30,.75],[.345,.74],[.376,.72],[.376,.557]]], // estacionamento: pela via, sobe pela faixa do estacionamento
+  // passo 2, acessos do Agro-Viva (av de 0 a 1): 1 pedestre, 2 veículos com bifurcação, 3 fundos
+  ped:[[.219,.402]],                                   // a seta de pedestres continua reta, no mesmo eixo, até a fachada oeste
+  trono:[[.232,.742]],                                 // a seta de veículos segue pela via até a bifurcação
+  ramos:[
+    [[.232,.742],[.243,.72],[.244,.68],[.245,.645],[.252,.625],[.265,.612],[.30,.608]], // doca: sobe pela curva da via da praça de embarque
+    [[.232,.742],[.28,.737],[.33,.73],[.362,.726],[.374,.712],[.376,.69],[.376,.557]]], // estacionamento: segue pela via e vira à esquerda até o Agro-Viva
+  fundos:[[.60,.368],[.557,.368]],                     // seta curta: acesso dos fundos pela praça agrícola
   nums:[[.171,.416],[.111,.215],[.125,.588],[.383,.314],[.29,.67],[.43,.65],[.565,.432],[.801,.432],[.414,.21]], // números da legenda na planta (1 a 9), posições da prancha A1
   pxm:1000/268.1,                                      // escala: px do palco por metro (Fig. 59 inteira = 268,1 m, como na prancha A1 em 1:500)
   norte:[100,712,56],escala:[72,800],                  // norte (centro, tamanho) e início da escala gráfica no palco
@@ -38,8 +39,8 @@ const AR=[['M500 546 L540 521','#D4940A','ahm','Acesso de pedestres','pela praç
   const dot=el('circle',{r:5.5,fill:c,stroke:'#F5F0E2','stroke-width':2},g),a=tx(g,0,0,t1,{class:'a','text-anchor':'middle',fill:c}),b=tx(g,0,0,t2,{class:'s','text-anchor':'middle',fill:c2});
   return {pts,e,g,dot,a,b,ox,oy}});
 const mk=(c,m,dash)=>el('path',{fill:'none',stroke:c,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1,'marker-end':`url(#${m})`,opacity:0},ov);
-const AV=CFG.av.map(()=>mk('#D4940A','ahm'));
-const lF=tx(ov,0,0,'Fundos · praça agrícola',{class:'a','text-anchor':'end',fill:'#D4940A',opacity:0});
+const RM=CFG.ramos.map(()=>mk('#002E27','ahv')),aF=mk('#D4940A','ahm');
+const lF=tx(ov,0,0,'Fundos · praça agrícola',{class:'a','text-anchor':'start',fill:'#D4940A',opacity:0});
 const D=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
 // números da legenda sobre a planta
 const NUM=CFG.nums.map((q,i)=>{const[x,y]=PL(q),g=el('g',{opacity:0},$('pat'));el('circle',{cx:x,cy:y,r:12,fill:'#002E27',stroke:'#F5F0E2','stroke-width':2},g);
@@ -69,14 +70,18 @@ IMP.draw=s=>{
   LD.forEach((d,i)=>{d.style.opacity=clamp(s.leg-i);NUM[i].setAttribute('opacity',clamp(s.leg-i)*s.f59)});NS.setAttribute('opacity',s.f59);
   const fa=s.fa;
   AR.forEach((r,i)=>{const T=CFG.conj[i].map(PL),n=r.pts.length-1;
-    let p=r.pts.map((q,j)=>{const a=ap(Cm,q),u=j/n,b=[lerp(T[0][0],T[1][0],u),lerp(T[0][1],T[1][1],u)];return[lerp(a[0],b[0],k),lerp(a[1],b[1],k)]});if(i===1&&s.ext>0){const e=p[p.length-1],F=CFG.feira.map(PL);p=p.concat(F.map(f=>[lerp(e[0],f[0],s.ext),lerp(e[1],f[1],s.ext)]))}
+    let p=r.pts.map((q,j)=>{const a=ap(Cm,q),u=j/n,b=[lerp(T[0][0],T[1][0],u),lerp(T[0][1],T[1][1],u)];return[lerp(a[0],b[0],k),lerp(a[1],b[1],k)]});const av=s.av||0,v=io(seg(av,i?.3:0,i?.5:.3));if(v>0){const e=p[p.length-1],F=(i?CFG.trono:CFG.ped).map(PL);p=p.concat(F.map(f=>[lerp(e[0],f[0],v),lerp(e[1],f[1],v)]))}
+    r.e.setAttribute('marker-end',i&&v>=1?'':`url(#${i?'ahv':'ahm'})`);
     r.e.setAttribute('d',D(p));r.e.style.opacity=fa;const[x,y]=p[0];r.dot.setAttribute('cx',x);r.dot.setAttribute('cy',y);
     const w=Math.max(r.a.getComputedTextLength(),r.b.getComputedTextLength()),lx=lerp(x+r.ox,x-16-w/2,k),ly=lerp(y+r.oy,y-4,k);
     r.a.setAttribute('x',lx);r.a.setAttribute('y',ly);r.b.setAttribute('x',lx);r.b.setAttribute('y',ly+20);r.g.style.opacity=fa*s.lab});
-  const draw=(e,pts,v)=>{e.setAttribute('d',D(pts.map(PL)));e.setAttribute('stroke-dashoffset',1-v);e.setAttribute('opacity',v>0?fa:0)};
-  const av=s.av||0;AV.forEach((e,i)=>draw(e,CFG.av[i],io(seg(av,i*.15,i*.15+.55))));
-  const[fx,fy]=PL(CFG.av[0][0]);lF.setAttribute('x',fx-14);lF.setAttribute('y',fy+10);lF.setAttribute('opacity',clamp(av*4-1)*fa);
+  // traçado parcial: a ponta da seta acompanha o traço enquanto ele cresce
+  const cut=(P,v)=>{if(v>=1)return P;const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const m=L[L.length-1]*v,r=[P[0]];
+    for(let i=1;i<P.length;i++){if(L[i]<m){r.push(P[i]);continue}const f=(m-L[i-1])/(L[i]-L[i-1]||1);r.push([lerp(P[i-1][0],P[i][0],f),lerp(P[i-1][1],P[i][1],f)]);break}return r};
+  const draw=(e,pts,v)=>{e.setAttribute('d',D(cut(pts.map(PL),Math.max(v,.001))));e.setAttribute('stroke-dashoffset',0);e.setAttribute('opacity',v>.02?fa:0)};
+  const av=s.av||0;RM.forEach((e,i)=>draw(e,CFG.ramos[i],io(seg(av,.5,.8))));draw(aF,CFG.fundos,io(seg(av,.8,1)));
+  const[f0x,f0y]=PL(CFG.fundos[0]),[f1x]=PL(CFG.fundos[1]);lF.setAttribute('x',f0x+12);lF.setAttribute('y',f0y+6);lF.setAttribute('opacity',seg(av,.85,1)*fa);
 };
 // estado final do bloco 7 (= primeiro quadro do bloco Forma)
-IMP.FIM={k:1,trail:0,axo:0,f59:1,leg:9,fa:1,lab:.4,ext:1,av:1};
+IMP.FIM={k:1,trail:0,axo:0,f59:1,leg:9,fa:1,lab:.4,av:1};
 })();

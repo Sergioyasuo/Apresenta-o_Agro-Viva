@@ -41,10 +41,10 @@ const {seg,io}=GH;
 GH.run({stops:[5,9],
  titles:[[0,'A intervenção','O conjunto'],[.6,'Planta de implantação','Implantação']],
  narr:['Vista de cima, a implantação mostra o Agro-Viva entre as edificações que já existem. O conjunto recebe pedestres pela praça de chegada e veículos pelo estacionamento.',
-  'O Agro-Viva se abre para todos os lados: pela praça de chegada, pela rua, pelo estacionamento e pelos fundos, vindo da praça agrícola. Os veículos seguem até a feira.'],
+  'O pedestre segue em linha reta da praça de chegada até o Agro-Viva. O acesso de veículos se divide: um ramo sobe pela curva até a doca, o outro segue pela via até o estacionamento e chega ao edifício por esse lado. Pelos fundos, a praça agrícola também dá acesso.'],
  frame(t){
   IMP.draw({k:io(seg(t,.6,3.2)),trail:1-seg(t,.1,.6),axo:1-seg(t,2.2,3.4),f59:seg(t,1.2,3),leg:seg(t,2.8,4.8)*9,
-    fa:1,lab:1-.6*seg(t,5.2,5.8),ext:io(seg(t,6.4,7.4)),av:seg(t,5.4,8.4)});
+    fa:1,lab:1-.6*seg(t,5.2,5.8),av:seg(t,5.4,8.4)});
  }});
 }
 </script>
