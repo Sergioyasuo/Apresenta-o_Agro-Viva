@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.DECK=true;document.documentElement.classList.add("deck")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro-Viva | Lote e intervenção</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--f:#002E27;--m:#D4940A;--l:#F5F0E2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--l)}
+body{display:grid;place-items:center;font:16px/1.4 'Inter Tight',system-ui,sans-serif;color:var(--f)}
+#wrap{position:relative;width:1600px;height:900px;flex:none;transform-origin:50% 50%}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--l)}
+#axo{position:absolute;left:250px;top:40px;width:1310px;height:822px;mix-blend-mode:multiply;transform-origin:0 0}
+#axo>*{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+#axo img{opacity:0}
+#axo img.hl{width:auto}
+#lead,#ac{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.1;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ttl{position:absolute;left:72px;top:72px;width:560px;opacity:0}
+.ttl .k{font:500 19px 'Inter Tight',sans-serif;opacity:.75;margin:0 0 10px}
+.ttl h2{margin:0;font:600 54px/1.02 'Inter Tight',sans-serif}
+.ttl .ln{display:block;height:3px;background:var(--m);width:120px;margin-top:20px;transform-origin:0 50%}
+.ttl p.d{margin:18px 0 0;font:400 19px/1.4 'Inter Tight',sans-serif;max-width:360px}
+.card{position:absolute;left:1010px;width:530px;height:190px;display:flex;gap:20px;opacity:0}
+.card img{width:290px;height:190px;object-fit:cover;border-radius:6px;flex:none;display:block}
+.card .n{font:600 15px 'Inter Tight',sans-serif;opacity:.7;margin-top:4px}
+.card b{display:block;font:600 21px/1.2 'Inter Tight',sans-serif;margin-top:4px}
+.card i{display:block;font:700 25px/1 'Inter Tight',sans-serif;font-style:normal;color:var(--m);margin-top:10px}
+.card span{display:block;font:400 16px/1.35 'Inter Tight',sans-serif;margin-top:8px;opacity:.85}
+#rd{position:absolute;inset:0;pointer-events:none}
+#rd img{position:absolute;object-fit:cover;border-radius:6px;opacity:0;box-shadow:0 14px 36px rgba(0,46,39,.22)}
+#trail{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:center;align-items:center;gap:14px;font:500 19px 'Inter Tight',sans-serif;opacity:0}
+#trail span{opacity:.35;transition:opacity .45s,color .45s}
+#trail span.on{opacity:1;color:var(--m)}
+#trail span.done{opacity:.85}
+#trail b{width:34px;height:2px;background:var(--f);opacity:.3}
+#ac text{font:600 17px 'Inter Tight',sans-serif}
+#cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);max-width:1100px;padding:12px 20px;border-radius:10px;background:rgba(0,46,39,.88);color:var(--l);font:400 21px/1.4 'Inter Tight',sans-serif;text-align:center;display:none;z-index:5}
+.cap-on #cap{display:block}
+#cap:empty{display:none}
+.ui{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 16px;opacity:0;transition:opacity .3s;z-index:9;background:linear-gradient(transparent,rgba(0,20,17,.55))}
+body:hover .ui,.ui:focus-within{opacity:1}
+.ui button{min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;border:1px solid rgba(245,240,226,.35);background:rgba(0,46,39,.8);color:var(--l);font:500 14px 'Inter Tight',sans-serif}
+.ui input{flex:1;accent-color:var(--m);height:44px}
+.ui output{color:var(--l);font:500 13px 'Inter Tight',sans-serif;width:3.6em;text-align:right}
+.ui button:focus-visible,.ui input:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+.deck .ui{display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="axo" aria-label="Isométrica geral do lote">
+    <img id="s1" src="img6/s1.webp" alt="">
+        <img id="fs" class="hl" src="img6/fs.webp" alt=""><img id="mu" class="hl" src="img6/mu.webp" alt=""><img id="de" class="hl" src="img6/de.webp" alt="">
+    <img id="s2" src="img6/s2.webp" alt=""><img id="s3" src="img6/s3.webp" alt=""><img id="s4" src="img6/s4.webp" alt=""><img id="s5" src="img6/s5.webp" alt=""><img id="s6" src="img6/s6.webp" alt="">
+  </div>
+  <svg id="ruas" viewBox="0 0 1600 900" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;font:600 11px 'Inter Tight',sans-serif;letter-spacing:.07em;fill:#002E27">
+    <text transform="translate(519 539) rotate(19)" text-anchor="middle" dominant-baseline="central">R. JOAQUIM REGINO</text>
+    <text transform="translate(702 605) rotate(-21)" text-anchor="middle" dominant-baseline="central">AV. BRASIL</text></svg>
+  <svg id="lead" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <svg id="ac" viewBox="0 0 1600 900" aria-hidden="true">
+    <defs><marker id="ahm" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#D4940A"/></marker>
+      <marker id="ahv" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#002E27"/></marker></defs>
+    <path id="aP" d="M462 640 L492 566 Q506 532 532 503" fill="none" stroke="#D4940A" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ahm)" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+    <path id="aV" d="M808 712 L814 610 Q826 562 905 518" fill="none" stroke="#002E27" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ahv)" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+    <g id="lP" opacity="0"><circle cx="462" cy="640" r="6" fill="#D4940A" stroke="#F5F0E2" stroke-width="2.5"/><text x="462" y="672" text-anchor="middle" fill="#D4940A">Acesso de pedestres</text><text x="462" y="692" text-anchor="middle" fill="#002E27" style="font-weight:400;font-size:15px">pela praça de chegada</text></g>
+    <g id="lV" opacity="0"><circle cx="808" cy="712" r="6" fill="#002E27" stroke="#F5F0E2" stroke-width="2.5"/><text x="808" y="744" text-anchor="middle" fill="#002E27">Acesso de veículos</text><text x="808" y="764" text-anchor="middle" fill="#002E27" style="font-weight:400;font-size:15px">pelo estacionamento</text></g>
+  </svg>
+  <div class="ttl" id="T"><p class="k" id="kick">O local de intervenção</p><h2 id="ht">O lote existente</h2><span class="ln"></span>
+    <p class="d" id="desc">Terreno, topografia e edificações existentes, antes da intervenção.</p></div>
+  <div class="card" id="c1" style="top:360px"><img src="img6/pfs.webp" alt="Fundo Social de Solidariedade"><div><div class="n">Edificação 02</div><b>Fundo Social de Solidariedade</b><i>REFORMAR</i><span>Preservação da função existente.</span></div></div>
+  <div class="card" id="c2" style="top:600px"><img src="img6/pmu.webp" alt="Edifício multiuso"><div><div class="n">Edificação 03</div><b>Edifício multiuso</b><i>MANTER</i><span>Preservação da função existente.</span></div></div>
+  <div class="card" id="c3" style="top:120px"><img src="img6/pde.webp" alt="Edifício anexo"><div><div class="n">Edificação 01</div><b>Edifício anexo</b><i>DEMOLIR</i></div></div>
+  <div id="rd"><img id="r2" src="img6/r2.webp" alt="Render da praça de chegada"><img id="r3" src="img6/r3.webp" alt="Render do estacionamento"><img id="r4" src="img6/r4.webp" alt="Render do edifício Agro-Viva"><img id="r5" src="img6/r5.webp" alt="Render da praça agrícola"><img id="r6" src="img6/r6.webp" alt="Render do bananal"></div>
+  <div id="trail"><span>Praça de chegada</span><b></b><span>Estacionamento</span><b></b><span>Agro-Viva</span><b></b><span>Praça agrícola</span><b></b><span>Bananal</span></div>
+  <div class="grain"></div>
+  <div id="cap" aria-live="polite"></div>
+</div></div>
+<div class="ui"><button id="play" type="button">Pausar</button><button id="capB" type="button">Narração</button><input id="scrub" type="range" min="0" max="35" step="0.01" value="0" aria-label="Linha do tempo"><output id="tc">0.0 s</output></div>
+<script>
+{
+const M={"W": 2400, "H": 1506, "c": [[563, 837, 192], [1144, 804, 340], [920, 766, 1153], [1307, 581, 326], [1713, 452, 902]], "fs": [319, 740, 517, 850], "mu": [609, 849, 964, 990], "de": [508, 715, 602, 769]};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(tag,at,p)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>clamp((t-a)/(b-a));
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,3),lerp=(a,b,x)=>a+(b-a)*x;
+const win=(t,a,b,c,d)=>seg(t,a,b)*(1-seg(t,c,d));
+const op=(e,v)=>{e.style.opacity=v};
+const mask=(e,v)=>{e.style.webkitMaskImage=e.style.maskImage=v};
+const K=1310/M.W,AX=250,AY=40;
+// destaques recortados: posição na imagem
+['fs','mu','de'].forEach(n=>{const b=M[n],e=$(n);e.style.left=b[0]*K+'px';e.style.top=b[1]*K+'px';e.style.width=(b[2]-b[0]+1)*K+'px'});
+// ---------- 2. preexistências: aproximação sobre os edifícios
+const ZS=2.2,ZX=-458,ZY=-541;
+const lead=$('lead');
+const LD=[['fs',[514,795],'c1',360,11.2],['mu',[961,920],'c2',600,12.8],['de',[599,742],'c3',120,9.6]].map(([id,a,c,top,s])=>{
+  const ax=AX+ZX+ZS*a[0]*K,ay=AY+ZY+ZS*a[1]*K,ty=top+95;
+  return {id,c:$(c),s,l:el('path',{d:`M${ax} ${ay} L${ax+40} ${ay} L990 ${ty}`,fill:'none',stroke:'#D4940A','stroke-width':2.5,'stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},lead),
+    d:el('circle',{cx:ax,cy:ay,r:0,fill:'#D4940A',stroke:'#F5F0E2','stroke-width':2.5},lead)}});
+// ---------- 3. intervenção: zoom em cada setor, chamada até a imagem
+const LT=[16.4,19.7,22.8,25.9,29.0],PS=[15.5,19.1,22.2,25.3,28.4,31.5],LS=[17.2,20.8,23.9,27.0,30.1];
+// por setor: centro do setor (px da imagem), escala do zoom, centro na tela, ponto da chamada (px da imagem), caixa da imagem [x,y,w,h]
+const SEC=[
+ {c:[585,835],s:2.4,to:[1255,470],a:[703,859],box:[72,255,840,560]},
+ {c:[1230,810],s:2.4,to:[1050,470],a:[1185,848],box:[72,255,425,560]},
+ {c:[960,690],s:1.4,to:[1265,470],a:[993,738],box:[72,290,860,480]},
+ {c:[1345,590],s:1.7,to:[1255,470],a:[1526,663],box:[72,255,840,560]},
+ {c:[1715,505],s:1.24,to:[1265,470],a:[1986,605],box:[72,290,860,480]}];
+const camOf=o=>({s:o.s,x:o.to[0]-AX-o.s*o.c[0]*K,y:o.to[1]-AY-o.s*o.c[1]*K});
+const I={s:1,x:0,y:0},LOT={s:ZS,x:ZX,y:ZY},P=SEC.map(camOf);
+// entre setores: zoom out no conjunto e zoom in no próximo
+const KEYS=[[0,I],[8.2,I],[9.6,LOT],[15.5,LOT],[16.3,I],[17.2,P[0]]];P.slice(1).forEach((c,i)=>{const p=PS[i+1];KEYS.push([p,P[i]],[p+.8,I],[p+1.7,c])});KEYS.push([31.5,P[4]],[32.7,I]);
+const cam=t=>{for(let i=1;i<KEYS.length;i++){const[t1,b]=KEYS[i];if(t<t1){const[t0,a]=KEYS[i-1],k=io(seg(t,t0,t1));return{s:lerp(a.s,b.s,k),x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k)}}}return I};
+SEC.forEach((o,i)=>{const e=$('r'+(i+2)),[x,y,w,h]=o.box;Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  o.l=el('path',{fill:'none',stroke:'#D4940A','stroke-width':2.5,'stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},lead);
+  o.d=el('circle',{r:0,fill:'#D4940A',stroke:'#F5F0E2','stroke-width':2.5},lead)});
+const trail=[...$('trail').querySelectorAll('span')];
+const NAR=[[0,8,'O lote fica na Rua Joaquim Regino, nº 1505. Antes da intervenção, o terreno abriga três edificações.'],
+ [8,15.5,'O Fundo Social de Solidariedade será reformado e o Edifício multiuso será mantido, ambos com a função existente. O edifício anexo será demolido.'],
+ [15.5,19.1,'A primeira camada da proposta é a praça de chegada.'],[19.1,22.2,'Em seguida, o estacionamento.'],[22.2,25.3,'O edifício do Agro-Viva.'],[25.3,28.4,'A praça agrícola.'],[28.4,31.5,'E o bananal, que ocupa a encosta.'],
+ [31.5,36,'O conjunto completo: o pedestre chega pela praça de chegada, e os veículos entram pelo estacionamento.']];
+
+function frame(t){
+  const T=$('T');T.style.opacity=out(seg(t,.2,.9));T.querySelector('.ln').style.transform=`scaleX(${out(seg(t,.5,1.3))})`;
+  const kick=t<8.2?'O local de intervenção':t<15.6?'Preexistências':'A intervenção';if($('kick').textContent!==kick)$('kick').textContent=kick;
+  const ht=t<15.6?'O lote existente':t<31.6?'A proposta':'O conjunto';if($('ht').textContent!==ht)$('ht').textContent=ht;
+  $('desc').style.opacity=1-seg(t,8.0,8.6);
+  const s1=$('s1');op(s1,out(seg(t,.4,2.2))*(1-.5*win(t,9.0,9.6,15.5,16.2)));$('axo').style.filter=`blur(${(1-out(seg(t,.4,1.8)))*6}px)`;
+  $('ruas').style.opacity=win(t,2.0,2.8,8.0,8.5);
+  const C=cam(t);
+  $('axo').style.transform=`translate(${C.x}px,${C.y}px) scale(${C.s})`;
+  LD.forEach(o=>{const s=o.s,a=io(seg(t,s+.3,s+1.1)),f=seg(t,15.55,16.1);
+    op($(o.id),seg(t,s,s+.5)*(1-f));
+    o.l.setAttribute('stroke-dashoffset',1-a);o.l.style.opacity=1-f;o.d.setAttribute('r',6*seg(t,s+.2,s+.45)*(1-f));
+    const ci=out(seg(t,s+.7,s+1.4));o.c.style.opacity=ci*(1-f);o.c.style.transform=`translateX(${(1-ci)*24}px)`});
+  M.c.forEach(([cx0,cy0],i)=>{const e=$('s'+(i+2)),s=LT[i],k=io(seg(t,s,s+2.2)),R=lerp(0,2700,k);
+    op(e,t>s?1:0);mask(e,k>=1?'none':`radial-gradient(circle at ${cx0*K}px ${cy0*K}px,#000 ${R*K}px,transparent ${(R+280)*K}px)`)});
+    SEC.forEach((o,i)=>{const s=LS[i],e=$('r'+(i+2)),a=out(seg(t,s+.5,s+1.2)),b=seg(t,PS[i+1],PS[i+1]+.5);
+    op(e,a*(1-b));e.style.transform=`translateX(${(1-a)*-18}px)`;
+    const ax=AX+C.x+C.s*o.a[0]*K,ay=AY+C.y+C.s*o.a[1]*K,ex=o.box[0]+o.box[2],ey=o.box[1]+o.box[3]/2;
+    o.l.setAttribute('d',`M${ax} ${ay} L${ax-40} ${ay} L${ex} ${ey}`);o.l.setAttribute('stroke-dashoffset',1-io(seg(t,s+.1,s+.8)));o.l.style.opacity=1-b;
+    o.d.setAttribute('cx',ax);o.d.setAttribute('cy',ay);o.d.setAttribute('r',6*seg(t,s,s+.25)*(1-b))});
+  // 4. conjunto e acessos
+  $('aP').setAttribute('stroke-dashoffset',1-io(seg(t,32.8,33.8)));$('aV').setAttribute('stroke-dashoffset',1-io(seg(t,33.2,34.2)));
+  $('aP').style.opacity=$('aV').style.opacity=t>32.8?1:0;
+  $('lP').setAttribute('opacity',out(seg(t,32.7,33.3)));$('lV').setAttribute('opacity',out(seg(t,33.1,33.7)));
+  $('trail').style.opacity=seg(t,15.8,16.4);
+  trail.forEach((s,i)=>{s.classList.toggle('on',t>=LT[i]&&t<PS[i+1]);s.classList.toggle('done',t>=PS[i+1])});
+  const n=NAR.find(([a,b])=>t>=a&&t<b);const txt=n?n[2]:'';if($('cap').textContent!==txt)$('cap').textContent=txt;
+}
+
+const DUR=34.6,STOPS=window.DECK?[8,15.5,19,22.1,25.2,28.3,31.4,34.6]:[DUR];
+let t0=0,paused=true,tNow=0,si=0,started=false;
+const fit=()=>{$('wrap').style.transform=`scale(${Math.min(innerWidth/1600,innerHeight/900)})`};
+addEventListener('resize',fit);fit();
+const scrub=$('scrub'),tc=$('tc'),playB=$('play');
+const loop=now=>{
+  if(!paused){tNow=(now-t0)/1000;if(tNow>=STOPS[si]){tNow=STOPS[si];paused=true;if(window.DECK)parent.postMessage({step:si+1,of:STOPS.length},'*');playB.textContent=tNow>=DUR?'Repetir':'Continuar'}}
+  frame(tNow);scrub.value=tNow;tc.textContent=tNow.toFixed(1)+' s';requestAnimationFrame(loop)};
+const go=()=>{if(!started){started=true;paused=false;t0=performance.now();return}
+  if(paused){if(tNow>=DUR){tNow=0;si=0}else if(tNow>=STOPS[si]&&si<STOPS.length-1)si++;paused=false;t0=performance.now()-tNow*1000;playB.textContent='Pausar'}};
+playB.addEventListener('click',()=>{if(!paused){paused=true;playB.textContent='Continuar'}else go()});
+scrub.addEventListener('input',()=>{paused=true;started=true;tNow=+scrub.value;si=STOPS.findIndex(s=>s>tNow);if(si<0)si=STOPS.length-1;playB.textContent='Continuar'});
+$('capB').addEventListener('click',()=>document.body.classList.toggle('cap-on'));
+addEventListener('keydown',e=>{if(e.key==='l'||e.key==='L')document.body.classList.toggle('cap-on');if(e.key===' '&&!window.DECK){e.preventDefault();playB.click()}});
+addEventListener('message',e=>{if(e.data==='play')document.fonts.ready.then(go);if(e.data==='cap')document.body.classList.toggle('cap-on')});
+document.fonts.ready.then(()=>{fit();requestAnimationFrame(loop);if(!window.DECK)go()});
+window.__frame=t=>{paused=true;started=true;tNow=t;frame(t)};
+}
+</script>
+</body>
+</html>

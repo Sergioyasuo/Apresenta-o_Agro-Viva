@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.DECK=true;document.documentElement.classList.add("deck")</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro-Viva | Cortes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gh.css">
+<style>.alab{font:600 16px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="ttl"><p class="k">Cortes A e B</p><h2>Os cortes</h2><span class="ln"></span></div>
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div class="grain"></div><div id="cap" aria-live="polite"></div>
+</div></div>
+<script src="gh.js"></script>
+<script>
+{
+// ---------- CALIBRAR: posições relativas (0 a 1) dentro de cada figura. Tecla G mostra a grade.
+const CFG={
+  linhaA:.5, linhaB:.5,                 // na planta: altura da linha A, posição da linha B
+  eixoB:.5, beiral:.06, cotaY:.42       // no Corte B: eixo de simetria, largura do beiral, altura da cota
+};
+const {C,el,tx,seg,io,lerp}=GH,sv=GH.svg;
+const PL=GH.fig([72,210,400,300],'img/fig61.webp','Fig. 61 · Térreo');
+const FA=GH.fig([540,110,980,300],'img/fig63.webp','Fig. 63 · Corte A'),FB=GH.fig([540,440,980,300],'img/fig64.webp','Fig. 64 · Corte B');
+const N=GH.node(sv,{x:110,y:560,w:150,t:'Corte',ins:['planta'],outs:['corte']});
+const wIn=GH.inW(sv,N.i(0),'planta');
+const cA=el('line',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',opacity:0},sv),cB=el('line',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',opacity:0},sv);
+const tA=tx(sv,0,0,'A',{class:'tb',fill:C.m,opacity:0}),tB=tx(sv,0,0,'B',{class:'tb',fill:C.m,opacity:0});
+const wA=GH.wire(sv,N.o(0),[0,0]),wB=GH.wire(sv,N.o(0),[0,0]);
+const ax=el('line',{stroke:C.f,'stroke-width':2,'stroke-dasharray':'12 6 3 6',opacity:0},sv);
+const dim=el('g',{opacity:0},sv),dL=el('path',{fill:'none',stroke:C.f,'stroke-width':1.6},dim),dR=el('path',{fill:'none',stroke:C.f,'stroke-width':1.6},dim);
+const dTL=tx(dim,0,0,'4,00 m',{class:'alab','text-anchor':'middle',fill:C.f}),dTR=tx(dim,0,0,'4,00 m',{class:'alab','text-anchor':'middle',fill:C.f});
+const PLU=GH.fig([540,96,620,340],'img/pluvial.webp','Diagrama pluvial');
+// cadeias: água (vertical) e ar (horizontal)
+const box=(x,y,w,s,c)=>{const g=el('g',{opacity:0},sv);el('rect',{x,y,width:w,height:32,rx:6,fill:c},g);tx(g,x+w/2,y+21,s,{'text-anchor':'middle',style:"font:600 14px 'Inter Tight',sans-serif;fill:#F5F0E2"});return g};
+const W1=['cobertura','calha','condutor junto ao pilar','filtro · descarte da 1ª água','cisterna',"torre d'água"].map((s,i)=>({g:box(1200,124+i*44,300,s,'#2F6E73'),
+  w:i?GH.arrow(sv,'m',3):null,p:[[1350,124+i*44-12],[1350,124+i*44-2]]}));
+const W2=['ar quente','tijolo vazado','fresta da laje'].map((s,i)=>({g:box(1200+i*104,404,96,s,'#002E27'),w:i?GH.arrow(sv,'m',3):null,p:[[1200+i*104-8,420],[1200+i*104-1,420]]}));
+const l1=tx(sv,1200,110,'Água da chuva · usos não potáveis',{class:'tv',opacity:0}),l2=tx(sv,1200,394,'Ventilação dos sanitários',{class:'ts',opacity:0});
+const oG=el('circle',{cx:1520,cy:766,r:5,fill:C.l,stroke:C.m,'stroke-width':2,opacity:0},sv),wOut=GH.wire(sv,[1520,766],[1620,766]),lOut=tx(sv,1500,758,'corte',{class:'tw','text-anchor':'end',opacity:0});
+GH.mini(12);
+const setL=(e,a,b)=>{e.setAttribute('x1',a[0]);e.setAttribute('y1',a[1]);e.setAttribute('x2',b[0]);e.setAttribute('y2',b[1])};
+const rewire=(w,b)=>{const a=N.o(0),dx=Math.max(40,Math.abs(b[0]-a[0])*.5);w.e.setAttribute('d',`M${a[0]} ${a[1]} C${a[0]+dx} ${a[1]} ${b[0]-dx} ${b[1]} ${b[0]} ${b[1]}`)};
+GH.run({stops:[5,10,16],
+ narr:['No corte longitudinal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
+  'O corte transversal mostra a simetria em relação ao eixo central e os beirais de quatro metros que protegem as fachadas.',
+  'A chuva vai da cobertura para a calha, desce rente aos pilares e chega à cisterna, para usos não potáveis. O ar quente sai pela fresta da laje dos sanitários.'],
+ frame(t){
+  wIn.set(io(seg(t,.1,.8)));N.show(seg(t,.3,.8));N.lit(seg(t,.8,1.1));PL.d.style.opacity=seg(t,.3,1)*(1-.5*seg(t,10.2,10.8));
+  // linhas de corte sobre a planta
+  const kA=io(seg(t,1,2)),kB=io(seg(t,5.3,6.3)),ya=PL.at(0,CFG.linhaA)[1],xb=PL.at(CFG.linhaB,0)[0];
+  setL(cA,[PL.r[0]-10,ya],[lerp(PL.r[0]-10,PL.r[0]+PL.r[2]+10,kA),ya]);cA.setAttribute('opacity',kA>0?1:0);
+  setL(cB,[xb,PL.r[1]-10],[xb,lerp(PL.r[1]-10,PL.r[1]+PL.r[3]+10,kB)]);cB.setAttribute('opacity',kB>0?1:0);
+  tA.setAttribute('x',PL.r[0]+PL.r[2]+14);tA.setAttribute('y',ya+8);tA.setAttribute('opacity',seg(t,1.8,2.1));tB.setAttribute('x',xb-7);tB.setAttribute('y',PL.r[1]-16);tB.setAttribute('opacity',seg(t,6.1,6.4));
+  // o fio sai do node e o corte sobe a partir dele
+  rewire(wA,[FA.r[0],FA.r[1]+FA.r[3]]);wA.set(io(seg(t,1.8,2.6)));rewire(wB,[FB.r[0],FB.r[1]+FB.r[3]]);wB.set(io(seg(t,6.2,7)));
+  const rA=io(seg(t,2.4,4.2)),rB=io(seg(t,6.8,8.6));FA.d.style.opacity=seg(t,2.4,2.7)*(1-seg(t,10.2,10.8));FA.d.style.clipPath=`inset(${(1-rA)*100}% 0 0 0)`;
+  FB.d.style.opacity=seg(t,6.8,7.1);FB.d.style.clipPath=`inset(${(1-rB)*100}% 0 0 0)`;
+  // simetria e beirais
+  const[ex,ey0]=FB.at(CFG.eixoB,0),[,ey1]=FB.at(CFG.eixoB,1);setL(ax,[ex,ey0-10],[ex,ey1+10]);ax.setAttribute('opacity',seg(t,8.6,9));
+  const[x0,cy]=FB.at(0,CFG.cotaY),[x1]=FB.at(CFG.beiral,0),[x2]=FB.at(1-CFG.beiral,0),[x3]=FB.at(1,0);
+  dL.setAttribute('d',`M${x0} ${cy-8}V${cy+8}M${x0} ${cy}H${x1}M${x1} ${cy-8}V${cy+8}`);dR.setAttribute('d',`M${x2} ${cy-8}V${cy+8}M${x2} ${cy}H${x3}M${x3} ${cy-8}V${cy+8}`);
+  dTL.setAttribute('x',(x0+x1)/2);dTL.setAttribute('y',cy-12);dTR.setAttribute('x',(x2+x3)/2);dTR.setAttribute('y',cy-12);dim.setAttribute('opacity',seg(t,9,9.5));
+  // água e ar
+  PLU.d.style.opacity=seg(t,10.4,11.2);FA.d.style.visibility=t>10.8?'hidden':'visible';
+  l1.setAttribute('opacity',seg(t,10.8,11.2));W1.forEach((n,i)=>{n.g.setAttribute('opacity',seg(t,11+i*.4,11.3+i*.4));if(n.w)n.w.set(n.p,io(seg(t,10.9+i*.4,11.1+i*.4)))});
+  l2.setAttribute('opacity',seg(t,13.6,14));W2.forEach((n,i)=>{n.g.setAttribute('opacity',seg(t,13.8+i*.4,14.1+i*.4));if(n.w)n.w.set(n.p,io(seg(t,13.7+i*.4,13.9+i*.4)))});
+  oG.setAttribute('opacity',seg(t,14.8,15));wOut.set(io(seg(t,15,15.8)));lOut.setAttribute('opacity',seg(t,15.2,15.6));
+ }});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.DECK=true;document.documentElement.classList.add("deck")</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro-Viva | Folha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gh.css">
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="ttl"><p class="k">Inspiração da folha da bananeira</p><h2>A folha</h2><span class="ln"></span></div>
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="leaf"></g><g id="plan"></g><g id="sec"></g></svg>
+  <div class="grain"></div><div id="cap" aria-live="polite"></div>
+</div></div>
+<script src="gh.js"></script>
+<script>
+{
+const {C,el,tx,seg,io,out,lerp}=GH,sv=GH.svg,$=GH.$;
+// ---------- definição
+const nD=GH.node(sv,{x:300,y:240,w:170,t:'Dividir superfície',ins:['superfície','lâminas','vãos'],outs:['faixas']});
+const sN=GH.slider(sv,{x:60,y:300,w:210,t:'Lâminas',max:6}),sV=GH.slider(sv,{x:60,y:340,w:210,t:'Vãos',max:2});
+const nA=GH.node(sv,{x:340,y:420,w:160,t:'Afastar faixas',ins:['faixas','dist.'],outs:['lâminas']});
+const sA=GH.slider(sv,{x:60,y:480,w:230,t:'Afastamento',max:1,d:2});
+const nS=GH.node(sv,{x:520,y:690,w:150,t:'Shed ao sul',ins:['lâminas','bioclima'],outs:['cobertura']});
+const wIn=GH.inW(sv,nD.i(0),'superfície'),wN=GH.wire(sv,sN.o,nD.i(1)),wV=GH.wire(sv,sV.o,nD.i(2)),wDA=GH.wire(sv,nD.o(0),nA.i(0)),wSA=GH.wire(sv,sA.o,nA.i(1));
+const wAS=GH.wire(sv,nA.o(0),nS.i(0)),wB=GH.inW(sv,nS.i(1),'bioclima'),wOut=GH.wire(sv,nS.o(0),[1620,764],'cobertura',1170,752);
+// ---------- folha
+const X0=760,LEN=740,MY=350,hw=s=>150*Math.pow(Math.sin(Math.PI*s),.7)*(1-.15*s),PX=s=>X0+s*LEN;
+let top='',bot='';for(let i=0;i<=60;i++){const s=i/60;top+=(i?'L':'M')+PX(s).toFixed(1)+' '+(MY-hw(s)).toFixed(1);bot=`L${PX(s).toFixed(1)} ${(MY+hw(s)).toFixed(1)}`+bot}
+const lf=$('leaf');
+const body=el('path',{d:top+bot+'Z',fill:'#4F7A4A',stroke:C.f,'stroke-width':2,pathLength:1,'stroke-dasharray':'1 1'},lf);
+const fib=el('g',{stroke:'#E8D8B4','stroke-opacity':.45,'stroke-width':1.2},lf);
+for(let k=1;k<40;k++){const s=k/40,s2=Math.min(.99,s+.035);el('line',{x1:PX(s),y1:MY,x2:PX(s2),y2:MY-hw(s2)*.97},fib);el('line',{x1:PX(s),y1:MY,x2:PX(s2),y2:MY+hw(s2)*.97},fib)}
+el('line',{x1:X0,y1:MY,x2:X0+LEN,y2:MY,stroke:'#E8D8B4','stroke-width':3},lf);
+const TR=[[6,-1],[8,1],[11,-1],[13,1],[15,-1],[19,-1],[21,1],[24,-1],[26,1],[28,-1],[31,1],[33,-1]].map(([k,sg])=>{const s=k/40+.0175,s2=Math.min(.99,s+.035);
+  return {e:el('path',{fill:C.m},lf),s,s2,sg}});
+// ---------- planta da cobertura: 6 lâminas × 2 vãos
+const pl=$('plan'),PW=680/6,P0=790,PT=220,PB=480;
+const cells=[];for(let i=0;i<6;i++)for(let j=0;j<2;j++)cells.push({i,j,e:el('rect',{y:j?MY:PT,width:PW,height:MY-PT,fill:'#C79A5E',stroke:C.f,'stroke-opacity':.5,opacity:0},pl)});
+const gapL=[...Array(5)].map(()=>el('rect',{y:PT,height:PB-PT,fill:C.m,opacity:0},pl));
+const ax=el('line',{x1:P0-30,x2:P0+680+30,y1:MY,y2:MY,stroke:C.f,'stroke-dasharray':'10 6','stroke-width':1.5,opacity:0},pl);
+const lb1=tx(pl,P0,PT-14,'6 lâminas',{class:'tv',opacity:0}),lb2=tx(pl,P0+690+48,MY+6,'2 vãos',{class:'tv',opacity:0});
+const br=el('path',{d:`M${P0+690+20} ${PT} h10 V${PB} h-10 M${P0+690+30} ${MY} h10`,fill:'none',stroke:C.f,'stroke-width':2,opacity:0},pl);
+// ---------- corte: sheds voltados ao sul
+const sc=$('sec'),SY=690,SW=PW;
+const sg=el('g',{opacity:0},sc);tx(sg,P0-34,SY-12,'N',{class:'tb'});tx(sg,P0+716,SY-12,'S',{class:'tb'});
+el('line',{x1:P0-10,x2:P0+690,y1:SY,y2:SY,stroke:C.f,'stroke-opacity':.4},sg);
+const sh=[...Array(6)].map(()=>({r:el('path',{fill:'none',stroke:'#8B6534','stroke-width':6,'stroke-linejoin':'round'},sg),g:el('line',{stroke:C.m,'stroke-width':4},sg)}));
+const sun=[0,1,2].map(()=>GH.arrow(sc,'m',3.5)),lit=[0,1,2].map(()=>GH.arrow(sc,'m',2.5)),wnd=GH.arrow(sc,'v',3.5);
+const ls=tx(sc,P0+20,SY-160,'sol do norte',{class:'tw',opacity:0}),ll=tx(sc,P0+250,SY+30,'luz difusa do sul',{class:'tw',opacity:0}),lw=tx(sc,P0+720,SY-128,'vento SE',{class:'tv','text-anchor':'end',opacity:0});
+GH.mini(10);
+GH.run({stops:[5,10,16],
+ narr:['A folha da bananeira se rasga entre as fibras, mas continua inteira. As fendas viram aberturas.',
+  'A cobertura funciona como uma grande folha dividida em faixas: seis lâminas, em dois vãos.',
+  'As lâminas se afastam e formam sheds voltados para o sul. A luz entra difusa, sem sol direto, e a ventilação aproveita os ventos de sudeste.'],
+ frame(t){
+  [nD,nA,nS].forEach((n,i)=>n.show(seg(t,.3+i*.15,.7+i*.15)));[sN,sV,sA].forEach((s,i)=>s.g.style.opacity=seg(t,.3+i*.1,.7+i*.1));
+  nD.lit(seg(t,5.2,5.5)*(1-seg(t,10,10.3)));nA.lit(seg(t,10.2,10.5)*(1-seg(t,12.8,13.1)));nS.lit(seg(t,12.9,13.2));
+  wIn.set(io(seg(t,.1,.8)));wN.set(io(seg(t,5.2,5.7)));wV.set(io(seg(t,5.4,5.9)));wDA.set(io(seg(t,10,10.5)));wSA.set(io(seg(t,10.2,10.7)));wAS.set(io(seg(t,12.6,13.1)));wB.set(io(seg(t,12.6,13.3)));wOut.set(io(seg(t,15.1,15.9)));
+  sN.set(Math.round(6*seg(t,5.6,7.2)));sV.set(Math.round(2*seg(t,5.8,7)));const g=io(seg(t,10.6,12.8));sA.set(g);
+  // folha
+  lf.style.opacity=lerp(1,.16,seg(t,5.6,6.6))*(1-seg(t,10.4,11.2));
+  body.setAttribute('stroke-dashoffset',1-io(seg(t,.5,2)));body.setAttribute('fill-opacity',seg(t,1.4,2.2));fib.setAttribute('opacity',seg(t,1.8,2.6));
+  TR.forEach((r,i)=>{const k=out(seg(t,2.6+i*.15,3.3+i*.15)),e1=MY+r.sg*hw(r.s2)*.97,ex=PX(r.s2),l=.7*k,ix=lerp(ex,PX(r.s),l),iy=lerp(e1,MY,l),w=5*k;
+    r.e.setAttribute('d',k?`M${ex-w} ${e1} L${ix} ${iy} L${ex+w} ${e1}Z`:'')});
+  // planta
+  const gp=14*g;
+  cells.forEach((c,n)=>{const x=P0+c.i*PW+(c.i-2.5)*gp;c.e.setAttribute('x',x);c.e.setAttribute('opacity',seg(t,6.4+c.i*.25+c.j*.1,6.8+c.i*.25+c.j*.1)*.95)});
+  gapL.forEach((e,i)=>{const x=P0+(i+1)*PW+(i-2.5)*gp;e.setAttribute('x',x);e.setAttribute('width',gp);e.setAttribute('opacity',g>0?1:0)});
+  ax.setAttribute('opacity',seg(t,6.4,7));lb1.setAttribute('opacity',seg(t,8.4,9));lb2.setAttribute('opacity',seg(t,8.6,9.2));br.setAttribute('opacity',seg(t,8.6,9.2));
+  // corte
+  sg.setAttribute('opacity',seg(t,12.8,13.5));const hS=8+44*g;
+  sh.forEach((s,i)=>{const x0=P0+i*(SW+8),x1=x0+SW*.9;s.r.setAttribute('d',`M${x0} ${SY-8} L${x1} ${SY-8-hS}`);s.g.setAttribute('x1',x1);s.g.setAttribute('x2',x1);s.g.setAttribute('y1',SY-8-hS);s.g.setAttribute('y2',SY-8)});
+  sun.forEach((a,i)=>a.set([[P0+40+i*120,SY-150],[P0+100+i*124,SY-20-hS*.6]],io(seg(t,13.4+i*.15,14.1+i*.15))));
+  lit.forEach((a,i)=>{const x=P0+(i+1)*(SW+8)+SW*.9;a.set([[x+46,SY-70],[x+8,SY-34],[x-26,SY-22]],io(seg(t,14+i*.15,14.7+i*.15)))});
+  wnd.set([[P0+720,SY-110],[P0+640,SY-60],[P0+540,SY-36]],io(seg(t,14.6,15.4)));
+  ls.setAttribute('opacity',seg(t,13.8,14.2));ll.setAttribute('opacity',seg(t,14.4,14.8));lw.setAttribute('opacity',seg(t,15,15.4));
+ }});
+}
+</script>
+</body>
+</html>

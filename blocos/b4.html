@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.DECK=true;document.documentElement.classList.add("deck")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro-Viva | Conceito e partido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+/* VOICE: editorial de arquitetura, contínuo, objetivo
+   IDEA: uma única axonometria fixa que recebe camadas de interpretação
+   PICTURE: prato → frase do conceito → zonas do programa → base limpa → três leituras sobrepostas
+   COLOUR and TYPE: floresta #002E27, mostarda #D4940A, linho #F5F0E2, bege #E8D8B4; Inter Tight
+   LAYOUT: palco 16:9, axonometria fixa à direita, título e trilha de leituras à esquerda */
+:root{--f:#002E27;--m:#D4940A;--l:#F5F0E2;--b:#E8D8B4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--f)}
+body{display:grid;place-items:center;font:16px/1.4 'Inter Tight',system-ui,sans-serif;color:var(--f)}
+#wrap{position:relative;width:1600px;height:900px;flex:none;transform-origin:50% 50%}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--l)}
+#s1{position:absolute;inset:0;width:100%;height:100%}
+#diag{position:absolute;left:177px;top:52px;width:1393px;height:830px;transform-origin:50% 50%}
+#diag img,#diag svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#diag img{opacity:0}
+#ov{overflow:visible}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.1;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.w{position:absolute;left:0;top:0;white-space:nowrap;font:600 40px/1 'Inter Tight',sans-serif;opacity:0;transform-origin:0 50%}
+.w .c{display:inline-block}
+.w i{font-style:normal;color:var(--m)}
+.mk{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em}
+.mk>span{display:inline-block}
+#phrase{position:absolute;left:0;right:0;top:372px;text-align:center;font:600 84px/1.04 'Inter Tight',sans-serif}
+#phrase .gold{color:var(--m)}
+#rule{position:absolute;left:50%;top:572px;height:3px;width:0;background:var(--m);transform:translateX(-50%)}
+.ttl{position:absolute;left:72px;top:72px;max-width:520px;opacity:0}
+.ttl h2{margin:0;font:600 52px/1.02 'Inter Tight',sans-serif;text-wrap:balance}
+.ttl p{margin:.5em 0 0;font:italic 300 26px/1.25 'Inter Tight',sans-serif}
+.ttl .sm{font-style:normal;font-size:21px;font-weight:500}
+.ttl .ln{display:block;height:3px;background:var(--m);width:120px;margin-top:20px;transform-origin:0 50%}
+#trail{position:absolute;left:72px;bottom:64px;display:flex;align-items:center;gap:14px;font:500 19px 'Inter Tight',sans-serif;opacity:0}
+#trail span{opacity:.38;transition:opacity .45s,color .45s}
+#trail span.on{opacity:1;color:var(--m)}
+#trail b{width:46px;height:2px;background:var(--f);opacity:.35}
+#clock{position:absolute;right:64px;top:60px;width:330px;opacity:0}
+#clock svg{width:330px;height:120px;display:block;overflow:visible}
+#clock .lab{display:flex;justify-content:space-between;font:600 18px 'Inter Tight',sans-serif;margin-top:6px}
+#clock .lab span{opacity:.35;transition:opacity .4s,color .4s}
+#clock .lab span.on{opacity:1;color:var(--m)}
+#chain{position:absolute;left:72px;top:212px;display:grid;gap:12px;font:500 20px/1.15 'Inter Tight',sans-serif;opacity:0;padding-left:22px}
+#chain::after{content:"";position:absolute;left:0;width:2px;top:calc(.32em + 8px);bottom:calc(.83em - 8px);background:rgba(0,46,39,.25)}
+#chain div{position:relative;opacity:.3;transition:opacity .5s,color .5s}
+#chain div::before{content:"";position:absolute;left:-29px;top:.32em;width:16px;height:16px;box-sizing:border-box;z-index:1;border-radius:50%;background:var(--l);border:2px solid rgba(0,46,39,.35);transition:background .5s,border-color .5s}
+#chain div.on{opacity:1}
+#chain div.on::before{background:var(--m);border-color:var(--m)}
+#chain div.hot{color:var(--m);font-weight:600}
+#tags{position:absolute;inset:0;pointer-events:none}
+#flows,#hubs,#dots{display:none}
+.tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:20px;background:rgba(245,240,226,.94);
+  box-shadow:0 0 0 1.5px rgba(0,46,39,.18);font:600 17px 'Inter Tight',sans-serif;white-space:nowrap;opacity:0}
+.tag i{display:inline-block;border-radius:50%;flex:none}
+#concl2{position:absolute;left:72px;bottom:104px;max-width:460px;opacity:0;font:26px/1.28 'Inter Tight',sans-serif}
+#concl2 b{display:block;font-weight:600}
+#concl2 span{display:block;font-weight:300;font-style:italic;margin-top:6px}
+#concl{position:absolute;left:72px;bottom:104px;max-width:440px;opacity:0;font:26px/1.28 'Inter Tight',sans-serif}
+#concl b{display:block;font-weight:600}
+#concl span{display:block;font-weight:300;font-style:italic;margin-top:6px}
+#legend{position:absolute;right:72px;bottom:70px;display:grid;gap:9px;font:500 19px 'Inter Tight',sans-serif}
+#legend div{display:flex;align-items:center;gap:10px;opacity:0}
+#legend b{width:15px;height:15px;border-radius:50%}
+#words{position:absolute;left:72px;top:250px;display:grid;gap:36px}
+#words div{position:relative;font:600 64px/1 'Inter Tight',sans-serif;opacity:0}
+#words div i{font-style:normal;color:var(--m)}
+#words div u{position:absolute;left:0;top:calc(100% + 12px);height:3px;background:var(--m);width:0}
+#cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);max-width:1100px;padding:12px 20px;border-radius:10px;
+  background:rgba(0,46,39,.88);color:var(--l);font:400 21px/1.4 'Inter Tight',sans-serif;text-align:center;display:none;z-index:5}
+.cap-on #cap{display:block}
+#cap:empty{display:none}
+.ui{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 16px;opacity:0;transition:opacity .3s;z-index:9;background:linear-gradient(transparent,rgba(0,20,17,.55))}
+body:hover .ui,.ui:focus-within{opacity:1}
+.ui button{min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;border:1px solid rgba(245,240,226,.35);background:rgba(0,46,39,.8);color:var(--l);font:500 14px 'Inter Tight',sans-serif}
+.ui input{flex:1;accent-color:var(--m);height:44px}
+.ui output{color:var(--l);font:500 13px 'Inter Tight',sans-serif;width:3.6em;text-align:right}
+.ui button:focus-visible,.ui input:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+.deck .ui{display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <svg id="s1" viewBox="0 0 1600 900" aria-hidden="true">
+    <defs>
+      <radialGradient id="plateShade" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#B89B6A" stop-opacity=".18"/></radialGradient>
+      <path id="banana" d="M-48 8 C-34 -36 24 -46 53 -24 C58 -20 58 -14 53 -12 C26 -20 -12 -6 -35 20 C-42 26 -51 19 -48 8Z"/>
+    </defs>
+    <g id="world"><g id="table"></g><g id="plateG"></g></g>
+    <g id="concept"></g>
+  </svg>
+  <div id="diag" aria-label="Axonometria do Agro-Viva">
+    <img id="i_base" alt="">
+    <img id="h_circ" alt=""><img id="jf_ensino" alt=""><img id="jf_pesquisa" alt=""><img id="jf_administracao" alt=""><img id="jf_feira" alt=""><img id="jf_comercio" alt=""><img id="jf_convivencia" alt=""><img id="s_cone" alt=""><img id="s_esq" alt=""><img id="s_int" alt="">
+    <img id="h_ben" alt=""><img id="h_peo" alt="">
+    <img id="jp_ensino" alt=""><img id="jp_pesquisa" alt=""><img id="jp_administracao" alt=""><img id="jp_feira" alt=""><img id="jp_comercio" alt=""><img id="jp_convivencia" alt=""><img id="jp_circ" alt=""><img id="s_peo" alt="">
+    <svg id="ov" viewBox="0 0 1620 965" aria-hidden="true"><defs><mask id="veilM" maskUnits="userSpaceOnUse" x="0" y="0" width="1620" height="965"><rect width="1620" height="965" fill="#fff"/><g id="holes"></g></mask></defs>
+      <g id="zones"></g>
+      <rect id="veil" width="1620" height="965" fill="#F5F0E2" mask="url(#veilM)" opacity="0"/>
+      <g id="flows" fill="none"></g><g id="hubs"></g><g id="dots"></g><g id="halos"></g><g id="enc" fill="none"></g><g id="sight" fill="none"></g>
+    </svg>
+  </div>
+  <svg id="lead" class="abs" viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true"></svg>
+  <div id="phrase" aria-hidden="true"></div><div id="rule"></div>
+  <div class="ttl" id="t2"><h2>Do conceito ao partido</h2><p class="sm">encontro · diversidade · permeabilidade</p><span class="ln"></span></div>
+  <div class="ttl" id="t3"><h2>Herman Hertzberger</h2><p>Circulação como espaço de encontro.</p><span class="ln"></span></div>
+  <div class="ttl" id="t4"><h2>Jane Jacobs</h2><p>Diversidade de usos e vitalidade.</p><span class="ln"></span></div>
+  <div class="ttl" id="t5"><h2>Richard Sennett</h2><p>Permeabilidade visual.</p><span class="ln"></span></div>
+  <div id="trail"><span>Hertzberger</span><b></b><span>Jacobs</span><b></b><span>Sennett</span></div>
+  <div id="clock"><svg viewBox="0 0 330 120"><path id="arc" d="M15 110 Q165 -20 315 110" fill="none" stroke="#002E27" stroke-width="2.4" stroke-dasharray="3 7" opacity=".5"/><circle id="sun" r="14" fill="#D4940A"/><line x1="0" y1="110" x2="330" y2="110" stroke="#002E27" stroke-width="2.4"/></svg>
+    <div class="lab"><span>Manhã</span><span>Tarde</span><span>Fim do dia</span></div></div>
+  <div id="legend"></div>
+  <div id="chain"><div>Diversidade de usos</div><div>Diferentes perfis</div><div>Sobreposição de horários</div><div>Vitalidade</div></div>
+  <div id="tags"></div>
+  <div id="concl2" class="concl"><b>O visitante acompanha as atividades internas pelas esquadrias.</b><span>Mesmo sem acessar os ambientes de ensino, pesquisa e produção.</span></div>
+  <div id="concl"><b>Diferentes usos atraem diferentes pessoas.</b><span>O encontro entre elas potencializa a vida do edifício.</span></div>
+  <div id="words"><div>Encontro<i>.</i><u></u></div><div>Diversidade<i>.</i><u></u></div><div>Permeabilidade<i>.</i><u></u></div></div>
+  <div class="grain"></div>
+  <div id="cap" aria-live="polite"></div>
+</div></div>
+<div class="ui"><button id="play" type="button">Pausar</button><button id="capB" type="button">Narração</button><input id="scrub" type="range" min="0" max="57.5" step="0.01" value="0" aria-label="Linha do tempo"><output id="tc">0.0 s</output></div>
+<script>const A={"base": "img4/base.webp", "h_circ": "img4/h_circ.webp", "h_ben": "img4/h_ben.webp", "h_peo": "img4/h_peo.webp", "m_pesquisa": "img4/m_pesquisa.webp", "m_ensino_a": "img4/m_ensino_a.webp", "m_ensino_b": "img4/m_ensino_b.webp", "m_estufa": "img4/m_estufa.webp", "m_convivencia": "img4/m_convivencia.webp", "m_restaurante": "img4/m_restaurante.webp", "m_auditorio": "img4/m_auditorio.webp", "m_feira": "img4/m_feira.webp", "m_cafe": "img4/m_cafe.webp", "s_cone": "img4/s_cone.webp", "s_esq": "img4/s_esq.webp", "s_peo": "img4/s_peo.webp", "s_int": "img4/s_int.webp", "jf_ensino": "img4/jf_ensino.webp", "jp_ensino": "img4/jp_ensino.webp", "jf_pesquisa": "img4/jf_pesquisa.webp", "jp_pesquisa": "img4/jp_pesquisa.webp", "jf_administracao": "img4/jf_administracao.webp", "jp_administracao": "img4/jp_administracao.webp", "jf_feira": "img4/jf_feira.webp", "jp_feira": "img4/jp_feira.webp", "jf_comercio": "img4/jf_comercio.webp", "jp_comercio": "img4/jp_comercio.webp", "jf_convivencia": "img4/jf_convivencia.webp", "jp_convivencia": "img4/jp_convivencia.webp", "jp_circ": "img4/jp_circ.webp"};const META={"w": 1620, "h": 965, "sec": {"pesquisa": [927, 155], "ensino_a": [760, 253], "ensino_b": [1230, 435], "estufa": [957, 366], "convivencia": [787, 463], "restaurante": [760, 708], "auditorio": [361, 483], "feira": [457, 655], "cafe": [1159, 257]}, "cones": [[898, 43, 891, 68], [1271, 239, 1253, 241], [870, 319, 846, 316], [1409, 315, 1396, 323], [1128, 371, 1144, 376], [843, 369, 820, 386], [965, 466, 955, 446], [965, 466, 930, 436], [153, 594, 168, 560], [153, 594, 174, 569], [780, 585, 780, 589], [403, 613, 373, 590], [403, 613, 390, 599], [530, 710, 546, 718], [758, 867, 740, 834], [758, 867, 728, 843], [758, 867, 747, 850]], "ben": [[981, 309], [864, 365], [1101, 373], [1098, 389], [1080, 400], [982, 457], [959, 470], [945, 478], [608, 512], [499, 575], [759, 585], [456, 607], [740, 596], [715, 610], [468, 624], [415, 647], [438, 645], [393, 666], [524, 656], [541, 664], [370, 673], [618, 667], [556, 674], [525, 685], [602, 675], [579, 683], [480, 711], [502, 708], [457, 734]], "halo": [[981, 309], [864, 365], [1093, 387], [962, 468], [608, 512], [499, 575], [738, 597], [454, 625], [392, 662], [545, 672], [610, 671], [479, 717]], "circ": [739, 502], "zones": {"prod": [[[1048, 350], [987, 314], [973, 311], [869, 372], [869, 383], [927, 419], [943, 421], [1048, 360]], [[772, 147], [775, 157], [930, 249], [947, 247], [989, 217], [1081, 163], [1080, 153], [926, 64], [912, 65]]], "apr": [[[932, 243], [777, 152], [764, 151], [589, 253], [589, 262], [738, 351], [756, 354], [932, 252]], [[1478, 382], [1323, 292], [1311, 291], [984, 479], [983, 489], [1138, 580], [1152, 581], [1214, 545], [1222, 534], [1265, 516], [1279, 501], [1307, 491], [1333, 470], [1381, 449], [1389, 437], [1415, 429], [1478, 391]], [[597, 438], [447, 353], [436, 341], [428, 341], [140, 508], [131, 516], [130, 528], [160, 540], [181, 559], [293, 623], [303, 623], [327, 611], [333, 603], [344, 603], [382, 575], [400, 575], [402, 564], [414, 564], [443, 538], [455, 536], [495, 507], [504, 505], [522, 488], [596, 447]]], "comp": [[[434, 339], [434, 349], [988, 670], [1006, 667], [1141, 588], [1140, 578], [773, 366], [758, 364], [750, 352], [587, 257], [562, 264]], [[990, 665], [834, 575], [821, 573], [817, 588], [795, 589], [533, 741], [533, 751], [684, 839], [699, 842], [987, 676]], [[335, 638], [338, 650], [360, 665], [374, 666], [374, 678], [388, 678], [467, 725], [490, 724], [509, 711], [536, 715], [538, 695], [556, 684], [567, 683], [578, 670], [578, 662], [492, 612], [475, 598], [439, 582], [424, 585]], [[1064, 216], [1064, 225], [1098, 245], [1098, 262], [1074, 276], [1074, 285], [1157, 332], [1170, 331], [1271, 271], [1268, 258], [1136, 182], [1123, 182]]]}, "cat": {"ensino": {"sec": ["ensino_b"], "c": [1230, 435], "prof": {"verde": 21, "laranja": 0, "roxo": 0, "azul": 3}}, "pesquisa": {"sec": ["ensino_a", "estufa"], "c": [803, 277], "prof": {"verde": 0, "laranja": 0, "roxo": 17, "azul": 0}}, "administracao": {"sec": ["pesquisa"], "c": [927, 155], "prof": {"verde": 0, "laranja": 0, "roxo": 0, "azul": 14}}, "feira": {"sec": ["convivencia"], "c": [787, 463], "prof": {"verde": 5, "laranja": 5, "roxo": 2, "azul": 13}}, "comercio": {"sec": ["restaurante"], "c": [760, 708], "prof": {"verde": 0, "laranja": 9, "roxo": 1, "azul": 4}}, "convivencia": {"sec": ["auditorio", "feira", "cafe"], "c": [518, 476], "prof": {"verde": 12, "laranja": 22, "roxo": 10, "azul": 17}}, "circ": {"sec": [], "c": [0, 0], "prof": {"verde": 10, "laranja": 14, "roxo": 10, "azul": 8}}}, "zones2": {"prod": {"ensino_a": [[590.1, 258.8], [770.4, 154.7], [930.8, 247.3], [750.5, 351.4]], "estufa": [[866.3, 377.9], [977.3, 313.9], [1049.3, 355.4], [938.3, 419.5]]}, "apr": {"ensino_b": [[987.0, 483.6], [1313.1, 295.4], [1473.8, 388.2], [1147.7, 576.5]]}, "comp": {"convivencia": [[440.2, 347.7], [585.9, 263.6], [1133.9, 580.1], [988.3, 664.2]], "restaurante": [[532.6, 746.5], [633.3, 688.4], [794.1, 781.3], [693.4, 839.4]], "degustacao": [[704.8, 645.3], [825.9, 575.4], [875.9, 604.3], [754.8, 674.2]]}}};</script>
+<script>
+{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(tag,at,p)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e};
+const C={f:'#002E27',m:'#D4940A',l:'#F5F0E2',b:'#E8D8B4',p:'#B89B6A'};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>clamp((t-a)/(b-a));
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,3),lerp=(a,b,x)=>a+(b-a)*x;
+const sm=x=>x*x*(3-2*x);
+const win=(t,a,b,c,d)=>seg(t,a,b)*(1-seg(t,c,d));
+const mixc=(a,b,x)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A1=h(a),B1=h(b);return`rgb(${A1.map((v,i)=>Math.round(lerp(v,B1[i],x))).join(',')})`};
+const DS=1393/1620,D2S=(x,y)=>[177+x*DS,52+y*DS];
+['base','h_circ','h_ben','h_peo','jf_ensino','jf_pesquisa','jf_administracao','jf_feira','jf_comercio','jf_convivencia','jp_ensino','jp_pesquisa','jp_administracao','jp_feira','jp_comercio','jp_convivencia','jp_circ','s_esq','s_cone','s_peo','s_int'].forEach(k=>{$(k==='base'?'i_base':k).src=A[k]});
+const HOLE={};for(const k in META.sec)HOLE[k]=el('image',{href:A['m_'+k],width:1620,height:965,opacity:0},$('holes'));
+
+/* ================= 1. PRATO → FRASE DO CONCEITO =================
+   A câmera mergulha numa área livre da louça (ao lado da banana).
+   Banana e borda saem de quadro; a louça clara vira o fundo linho.
+   Ao desacelerar, entra uma única frase: o conceito. */
+const CAM={x:852,y:521,z:14};                          // ponto livre do prato (tela) e zoom final
+const K=900/794*.84,map=`translate(800 450) scale(${K}) translate(-561.5 -397)`;
+const table=$('table');
+el('rect',{x:-2000,y:-2000,width:5600,height:4900,fill:C.f},table);
+const tg=el('g',{transform:map},table);
+for(let i=-30;i<40;i++)el('line',{x1:-3000,y1:i*92,x2:4000,y2:i*92+18+18*(5300/1323),stroke:C.l,'stroke-width':1,opacity:.08},tg);
+el('rect',{x:561.5-430,y:397-150,width:150,height:300,rx:6,fill:'#9FA87A',opacity:.9,transform:`rotate(-6 ${561.5-355} 397)`},tg);
+const pg=el('g',{transform:map},$('plateG'));
+const P={cx:561.5,cy:397,R:255},RS=255*K;           // raio do prato na tela
+const pShadow=el('circle',{cx:P.cx+14,cy:P.cy+20,r:P.R,fill:'#000',opacity:.22},pg);
+el('circle',{cx:P.cx,cy:P.cy,r:P.R,fill:C.l},pg);
+const pFace=el('circle',{cx:P.cx,cy:P.cy,r:P.R,fill:'url(#plateShade)'},pg);
+const pRing=el('circle',{cx:P.cx,cy:P.cy,r:P.R*.7,fill:'none',stroke:C.p,'stroke-width':2.5},pg);
+const pRim=el('circle',{cx:P.cx,cy:P.cy,r:P.R-1,fill:'none',stroke:C.p,'stroke-width':2},pg);
+const cg=$('concept');
+const bSh=el('use',{href:'#banana',fill:C.f,opacity:.2,transform:`translate(${800+22*K} ${450+16*K}) rotate(-14) scale(${3.4*K})`},$('plateG'));
+const ban=el('use',{href:'#banana',fill:C.m,stroke:C.f,'stroke-width':1.4,transform:`translate(${800+10*K} 450) rotate(-14) scale(${3.4*K})`},$('plateG'));
+const ring=el('circle',{cx:800,cy:450,r:0,fill:'none',stroke:C.m,'stroke-width':5},cg);
+const arcB=el('path',{d:'M752 452 Q 800 500 850 448',fill:'none',stroke:C.m,'stroke-width':12,'stroke-linecap':'round',opacity:0},cg);
+const RC=150;                                          // raio do anel conceitual
+// palavras em três direções; a linha termina antes da palavra (nunca a atravessa)
+const WORDS=[['Inovar',150],['Ensinar',-90],['Compartilhar',30]];
+const rays=WORDS.map(()=>({l:el('line',{stroke:C.m,'stroke-width':3,'stroke-linecap':'round'},cg),d:el('circle',{r:0,fill:C.m},cg)}));
+const stage=$('stage');
+const wEls=WORDS.map(([w])=>{const d=document.createElement('div');d.className='w';
+  d.innerHTML=`<span class="mk">${[...w.toUpperCase()].map(c=>`<span class="c">${c}</span>`).join('')}<span class="c"><i>.</i></span></span>`;stage.appendChild(d);return d});
+const PH=[['RECONECTAR','PESSOAS'],['E','OS','ALIMENTOS.']];
+$('phrase').innerHTML=PH.map(l=>'<div>'+l.map(w=>`<span class="mk"><span class="${w==='ALIMENTOS.'?'gold':''}">${w}</span></span>`).join(' ')+'</div>').join('');
+const phW=[...$('phrase').querySelectorAll('.mk>span')];
+
+/* ================= 2. CONCEITO → PARTIDO =================
+   As três palavras viram rótulos do programa: cada uma aponta
+   para as zonas da axonometria que a materializam. */
+const ZK=['prod','apr','comp'],ZN=META.zones2;                 // paralelogramos regulares, alinhados à isometria
+const LEADTO={prod:['ensino_a','estufa'],apr:['ensino_b'],comp:['convivencia','degustacao','restaurante']};
+// paralelogramo com cantos arredondados
+const rr=(P,r=18)=>{const n=P.length;let d='';for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n];
+  const u=(p,q)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/L,(q[1]-p[1])/L]};const ua=u(b,a),uc=u(b,c);
+  const p1=[b[0]+ua[0]*r,b[1]+ua[1]*r],p2=[b[0]+uc[0]*r,b[1]+uc[1]*r];d+=(i?'L':'M')+p1.join(' ')+'Q'+b.join(' ')+' '+p2.join(' ')}return d+'Z'};
+const zg=ZK.map(k=>Object.values(ZN[k]).map(poly=>el('path',{d:rr(poly),fill:C.b,'fill-opacity':0,stroke:C.m,'stroke-width':3.4,'stroke-linejoin':'round',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},$('zones'))));
+const cen=poly=>{let x=0,y=0;poly.forEach(p=>{x+=p[0];y+=p[1]});return[x/poly.length,y/poly.length]};
+// posição do rótulo (nos vazios da axonometria) e âncora das linhas
+const LBL=[{x:190,y:178,ax:372,ay:197,al:'r'},{x:1372,y:112,ax:1440,ay:166,al:'b'},{x:72,y:770,ax:390,ay:788,al:'r'}];
+// uma linha por grupo, até a zona mais próxima do rótulo
+// uma linha por zona, saindo do mesmo ponto do rótulo
+const leads=ZK.map((k,i)=>{const L=LBL[i];return LEADTO[k].map(z=>{const [cx,cy]=D2S(...cen(ZN[k][z]));
+  return{l:el('line',{x1:L.ax,y1:L.ay,x2:cx,y2:cy,stroke:C.m,'stroke-width':3,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},$('lead')),
+    d:el('circle',{cx,cy,r:0,fill:C.m,stroke:C.l,'stroke-width':2.5},$('lead'))}})});
+const anchors=LBL.map(L=>el('circle',{cx:L.ax,cy:L.ay,r:0,fill:C.m},$('lead')));
+
+/* ================= 3–5. TRÊS LEITURAS DA MESMA BASE ================= */
+const halos=META.halo.map(([x,y])=>{const g=el('g',{},$('halos'));el('ellipse',{cx:x,cy:y,rx:36,ry:19,fill:C.m,opacity:.2},g);const r=el('ellipse',{cx:x,cy:y,rx:36,ry:19,fill:'none',stroke:C.m,'stroke-width':2.8},g);return{g,r}});
+const encL=[],seen=new Set();
+META.halo.forEach((a,i)=>{META.halo.map((b,j)=>[j,Math.hypot(a[0]-b[0],a[1]-b[1])]).filter(([j,d])=>j!==i&&d<260).sort((x,y)=>x[1]-y[1]).slice(0,1).forEach(([j,d])=>{
+  const key=Math.min(i,j)+'-'+Math.max(i,j);if(seen.has(key))return;seen.add(key);const b=META.halo[j],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-d*.28;
+  encL.push(el('path',{d:`M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`,stroke:C.m,'stroke-width':3.4,'stroke-dasharray':'2 8','stroke-linecap':'round',opacity:0},$('enc')))})});
+// ----- Jacobs: usos → perfis → horários → encontro → vitalidade -----
+const CATS=['ensino','pesquisa','administracao','feira','comercio','convivencia'],CATN={ensino:'Ensino',pesquisa:'Pesquisa',administracao:'Administração',feira:'Feira',comercio:'Comércio',convivencia:'Convivência'};
+const PROF=[['verde','#5E8F4E','Estudantes'],['laranja','#D9772F','Visitantes'],['roxo','#7E5A93','Pesquisadores'],['azul','#3F6E8C','Trabalhadores']];
+const PCOL=Object.fromEntries(PROF.map(([k,c])=>[k,c]));
+$('legend').innerHTML=PROF.map(([,c,l])=>`<div><b style="background:${c}"></b>${l}</div>`).join('');
+const legEls=[...$('legend').children];
+// rótulo de cada uso com os perfis que ele atrai (contagem tirada do próprio diagrama)
+const tags=CATS.map(c=>{const d=document.createElement('div');d.className='tag';const P=META.cat[c].prof,tot=Object.values(P).reduce((a,b)=>a+b,0)||1;
+  d.innerHTML=CATN[c]+PROF.filter(([k])=>P[k]>0).sort((a,b)=>P[b[0]]-P[a[0]]).map(([k,col])=>`<i style="background:${col};width:${7+Math.round(10*P[k]/tot)}px;height:${7+Math.round(10*P[k]/tot)}px"></i>`).join('');
+  const AN={ensino:'ensino_b',pesquisa:'ensino_a',administracao:'pesquisa',feira:'convivencia',comercio:'restaurante',convivencia:'auditorio'};const [x,y]=D2S(...META.sec[AN[c]]);d.style.left=x+'px';d.style.top=y+'px';$('tags').appendChild(d);return d});
+// ênfase por período (sem horários inventados: só manhã, tarde, fim do dia); ninguém some por completo
+const EMP={ensino:[1,.6,.22],pesquisa:[1,.6,.22],administracao:[1,.8,.22],feira:[.35,1,1],comercio:[.25,1,1],convivencia:[.55,1,1]};
+const PT=[32.4,34.8,37.0,39.3];                 // manhã | tarde | fim do dia | todos juntos
+const wt=(c,t)=>{const e=EMP[c];if(t<PT[0])return 1;
+  const K=[[PT[0],1],[PT[0]+.6,e[0]],[PT[1]-.4,e[0]],[PT[1]+.5,e[1]],[PT[2]-.4,e[1]],[PT[2]+.5,e[2]],[PT[3]-.2,e[2]],[PT[3]+.8,1]];
+  for(let i=0;i<K.length-1;i++)if(t<K[i+1][0])return lerp(K[i][1],K[i+1][1],sm(seg(t,K[i][0],K[i+1][0])));return 1};
+// pontos de encontro: os pontos de permanência existentes na circulação mais próximos de cada setor
+const H=META.halo,secs=Object.entries(META.sec);
+const near=([x,y])=>H.reduce((a,b)=>Math.hypot(a[0]-x,a[1]-y)<Math.hypot(b[0]-x,b[1]-y)?a:b);
+const catOf=k=>CATS.find(c=>META.cat[c].sec.includes(k));
+const FL=secs.map(([k,p],i)=>{const h=near(p),c=catOf(k),mx=(p[0]+h[0])/2+(i%2?50:-50),my=(p[1]+h[1])/2-60;
+  const path=el('path',{d:`M${p[0]} ${p[1]} Q${mx} ${my} ${h[0]} ${h[1]}`,stroke:C.m,'stroke-width':5.5,'stroke-linecap':'round',fill:'none',pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1,opacity:.85},$('flows'));
+  const P=META.cat[c].prof,cols=PROF.filter(([q])=>P[q]>0).sort((a,b)=>P[b[0]]-P[a[0]]).map(([,col])=>col);
+  const dots=[0,1,2].map(j=>el('circle',{r:0,fill:cols[j%cols.length]||C.f,stroke:C.l,'stroke-width':2},$('dots')));
+  const src=el('circle',{cx:p[0],cy:p[1],r:0,fill:C.l,stroke:C.m,'stroke-width':3.5},$('flows'));
+  return{path,dots,src,h,len:0}});
+const HUBS=[...new Set(FL.map(f=>f.h))].map(([x,y])=>{const g=el('g',{},$('hubs'));
+  const glow=el('ellipse',{cx:x,cy:y,rx:0,ry:0,fill:C.m,opacity:.22},g),r1=el('ellipse',{cx:x,cy:y,rx:0,ry:0,fill:'none',stroke:C.m,'stroke-width':3.5},g),
+  core=el('circle',{cx:x,cy:y,r:0,fill:C.m,stroke:C.l,'stroke-width':2.5},g);return{glow,r1,core,n:FL.filter(f=>f.h[0]===x&&f.h[1]===y).length}});
+const PER=[];const clabs=[...document.querySelectorAll('#clock .lab span')],arc=$('arc'),arcLen=arc.getTotalLength(),sun=$('sun');
+const chain=[...$('chain').children];
+const sights=META.cones.map(([px,py,cx,cy])=>{const ex=px+(cx-px)*2.6,ey=py+(cy-py)*2.6;
+  return{l:el('line',{x1:px,y1:py,x2:ex,y2:ey,stroke:C.f,'stroke-width':2.8,'stroke-linecap':'round','stroke-dasharray':'1 1',pathLength:1,opacity:0},$('sight')),
+    e:el('circle',{cx:ex,cy:ey,r:0,fill:C.m,stroke:C.l,'stroke-width':1.5},$('sight'))}});
+const trail=[...$('trail').querySelectorAll('span')];
+
+const NAR=[[0.5, 6.5, "Conhecer a origem do alimento é apenas o primeiro passo. O verdadeiro desafio está em aproximar as pessoas da produção, do conhecimento e das relações que acontecem ao longo desse caminho."], [6.5, 10.5, "É dessa reflexão que nasce o conceito do Agro-Viva."], [19.5, 22.5, "Para Herman Hertzberger, a circulação pode assumir um papel que vai além da passagem."], [22.5, 26, "No Agro-Viva, os percursos se transformam em espaços de convivência, onde bancos e áreas de permanência estimulam encontros, descanso e trocas entre os usuários."], [26, 31, "Jane Jacobs destaca a importância da diversidade de usos para a vitalidade dos espaços."], [31, 39, "No Agro-Viva, diferentes públicos compartilham o conjunto. Estudantes, pesquisadores, trabalhadores e visitantes participam de atividades que se complementam ao longo do dia."], [39, 48, "Essa diversidade contribui para tornar o edifício um espaço ativo, de convivência e interação."], [48.0, 50.9, "Richard Sennett contribui com a ideia de uma arquitetura aberta e porosa."], [50.9, 55.4, "No Agro-Viva, a permeabilidade visual permite que o visitante acompanhe as atividades de ensino, pesquisa e produção através das esquadrias, mesmo sem necessariamente acessar esses ambientes."], [55.4, 58.4, "A arquitetura se torna, assim, um instrumento de aproximação entre as pessoas e o conhecimento."], [58.4, 64.4, "Encontro, diversidade e permeabilidade são os princípios que orientam o partido arquitetônico do Agro-Viva, conectando pessoas, atividades e território."]];
+
+const op=(e,v)=>{e.style.opacity=v};
+const wipe=(e,k,ang=105)=>{const p=lerp(-15,115,k);const m=k>=1?'none':`linear-gradient(${ang}deg,#000 ${p-14}%,transparent ${p}%)`;e.style.webkitMaskImage=e.style.maskImage=m};
+const kin=(spans,t,t0,st=.05,dur=.55)=>spans.forEach((s,i)=>{const k=out(seg(t,t0+i*st,t0+i*st+dur));s.style.transform=`translateY(${(1-k)*135}%)`});
+// títulos: o anterior sobe e some enquanto o próximo entra — mesma posição, sem corte
+const title=(id,t,a,b)=>{const e=$(id),i=out(seg(t,a,a+.7)),o=io(seg(t,b,b+.6));e.style.opacity=i*(1-o);
+  e.style.transform=`translateY(${(1-i)*22-o*22}px)`;e.querySelector('.ln').style.transform=`scaleX(${out(seg(t,a+.3,a+1.1))})`};
+
+let W=null,scaleNow=1;
+const measure=()=>{
+  const ws=wEls.map(e=>e.getBoundingClientRect().width/scaleNow),H=40,gap=38,FS=.8;   // 40px na roda, 32px na linha
+  const wf=ws.map(w=>w*FS),tot=wf.reduce((a,b)=>a+b,0)+gap*2;let x=800-tot/2;
+  W=wEls.map((e,i)=>{const ang=WORDS[i][1]*Math.PI/180,c=Math.cos(ang),s=Math.sin(ang);
+    const a0=[800+c*(RC+14),450+s*(RC+14)],a1=[800+c*(RC+96),450+s*(RC+96)];
+    let rx,ry;                                                   // palavra começa 18px depois do fim da linha
+    if(Math.abs(c)<.2){rx=a1[0]-ws[i]/2;ry=a1[1]-18-H}else if(c<0){rx=a1[0]-18-ws[i];ry=a1[1]-H/2}else{rx=a1[0]+18;ry=a1[1]-H/2}
+    const fx=x;x+=wf[i]+gap;
+    const L=LBL[i];const lx=L.al==='l'?L.x:L.x;
+    return{w:ws[i],a0,a1,rx,ry,fx,fy:236,lx,ly:L.y}});
+};
+
+function frame(T,now){
+  const t=T<12.6?T:T+6.9;                                   // 12,6–19,5 (partido) removido
+  if(!W)measure();
+  /* ---- 1. prato → frase (0–10.5) ---- */
+  const z=io(seg(t,.5,5.4)),zs=lerpLog(1,CAM.z,z),zc=sm(seg(t,.5,3.8));   // aproxima e desacelera
+  const cx=lerp(800,CAM.x,zc),cy=lerp(450,CAM.y,zc);
+  $('world').setAttribute('transform',`translate(800 450) scale(${zs}) translate(${-cx} ${-cy})`);
+  document.body.style.background=t<3.4?C.f:C.l;
+  pFace.style.opacity=1-sm(seg(t,2.6,5.0));                   // a louça clara se funde ao linho
+  [ring,arcB].forEach(e=>e.style.opacity=0);rays.forEach(r=>{r.l.style.opacity=0;r.d.setAttribute('r',0)});
+  wEls.forEach(e=>e.style.opacity=0);
+  kin(phW,t,4.4,.14,.7);
+  $('phrase').style.opacity=1-seg(t,10.6,11.3);$('phrase').style.transform=`translateY(${-io(seg(t,10.6,11.3))*30}px)`;
+  $('rule').style.width=out(seg(t,5.8,6.8))*280*(1-seg(t,10.6,11.1))+'px';
+  $('s1').style.display=t>11.5?'none':'';
+
+  /* ---- 2. conceito → partido (10.5–19.5) ---- */
+  const diag=$('diag');diag.style.display=t<10.4?'none':'';
+  op($('i_base'),1);wipe($('i_base'),io(seg(t,10.6,12.6)),62);
+  // grupos entram um a um: o ativo ganha preenchimento, os anteriores ficam só no contorno
+  if(0)zg.forEach((ps,i)=>{const s=12.2+i*1.15,a=io(seg(t,s,s+.8)),hi=win(t,s,s+.6,s+1.15,s+1.6)*(i<2?1:1)+(i===2?seg(t,s+1.15,s+1.6):0),o=io(seg(t,15.9,16.7));
+    ps.forEach(z=>{z.setAttribute('stroke-dashoffset',1-a);z.setAttribute('fill-opacity',.5*Math.min(1,hi)*(1-o));z.style.opacity=(.55+.45*Math.min(1,hi))*(1-o)})});
+  if(0)leads.forEach((G,i)=>{const s=12.6+i*1.15,o=seg(t,15.9,16.6);anchors[i].setAttribute('r',5*seg(t,s,s+.2)*(1-o));
+    G.forEach((L,j)=>{const a=io(seg(t,s+j*.12,s+j*.12+.6));L.l.setAttribute('stroke-dashoffset',1-a);L.l.style.opacity=1-o;L.d.setAttribute('r',7*seg(t,s+j*.12+.5,s+j*.12+.8)*(1-o))})});
+
+  /* ---- 3. Hertzberger (19.5–26) ---- */
+  title('t3',t,19.8,26.0);
+  $('trail').style.opacity=seg(t,19.8,20.4)*(1-seg(t,58.2,59.0));
+  const tr=t<26.2?0:t<48.2?1:2;trail.forEach((s,i)=>s.classList.toggle('on',i===tr&&t>=19.8));
+  const hc=$('h_circ'),rr=lerp(0,1300,io(seg(t,19.9,22.4)));
+  hc.style.webkitMaskImage=hc.style.maskImage=t>22.4?'none':`radial-gradient(circle at ${META.circ[0]*DS}px ${META.circ[1]*DS}px,#000 ${rr}px,transparent ${rr+140}px)`;
+  op(hc,(t>19.9?1:0)*(1-sm(seg(t,26.0,28.0))));           // dissolve enquanto Jacobs entra
+  op($('h_ben'),seg(t,21.4,22.2)*(1-seg(t,26.0,27.2)));
+  op($('h_peo'),seg(t,21.8,23.4)*(1-seg(t,26.0,27.0)));
+  const hk=win(t,22.8,23.6,26.0,26.8),ph=(now/1000)%2.2/2.2;
+  halos.forEach((h,i)=>{h.g.style.opacity=seg(t,22.8+i*.05,23.4+i*.05)*(hk>0?hk:0)*(t<26.8?1:0);
+    const p=(ph+i*.13)%1;h.r.setAttribute('rx',36+p*26);h.r.setAttribute('ry',19+p*14);h.r.style.opacity=1-p});
+  encL.forEach((e,i)=>{e.style.opacity=win(t,23.6+i*.06,24.4+i*.06,26.0,26.8);e.style.strokeDashoffset=-(now/55)%10});
+
+  /* ---- 4. Jacobs (26–48): usos → perfis → horários → encontro → vitalidade ---- */
+  title('t4',t,26.3,48.2);
+  const jout=1-sm(seg(t,48.2,50.0));
+  // movimento 1 — usos: cada setor nasce do próprio centro
+  CATS.forEach((c,i)=>{const s=26.5+i*.42,f=$('jf_'+c),[cx,cy]=META.cat[c].c,R=lerp(0,700,io(seg(t,s,s+1.1)));
+    f.style.webkitMaskImage=f.style.maskImage=t>s+1.1?'none':`radial-gradient(circle at ${cx*DS}px ${cy*DS}px,#000 ${R}px,transparent ${R+90}px)`;
+    const w=wt(c,t);op(f,(t>s?1:0)*lerp(.32,1,w)*jout*(1-.0));
+    // movimento 2 — perfis: as pessoas surgem nos usos compatíveis
+    const pa=sm(seg(t,29.0+i*.4,29.9+i*.4));op($('jp_'+c),pa*lerp(.14,1,w)*jout);
+    const tg=tags[i],ta=out(seg(t,s+.5,s+1.1));tg.style.opacity=ta*lerp(.35,1,w)*(1-seg(t,39.2,39.9));
+    tg.style.transform=`translate(-50%,calc(-50% + ${(1-ta)*10}px))`;
+    [...tg.querySelectorAll('i')].forEach((d,j)=>{const k=out(seg(t,29.3+i*.4+j*.1,29.7+i*.4+j*.1));d.style.transform=`scale(${k})`});
+  });
+  op($('jp_circ'),sm(seg(t,31.2,32.0))*jout);               // corredores: todos os perfis
+  legEls.forEach((l,i)=>l.style.opacity=seg(t,28.9+i*.15,29.4+i*.15)*(1-seg(t,48.2,49.0)));
+  // movimento 3 — horários: a ênfase migra, os grupos se sobrepõem
+  $('clock').style.opacity=win(t,32.0,32.6,39.4,40.1);
+  const sp=t<PT[0]?0:t<PT[3]?lerp(.04,.96,seg(t,PT[0],PT[3])):.96;
+  const pt=arc.getPointAtLength(arcLen*sp);sun.setAttribute('cx',pt.x);sun.setAttribute('cy',pt.y);
+  const per=t<PT[0]?-1:t<PT[1]?0:t<PT[2]?1:t<PT[3]?2:-1;clabs.forEach((c,i)=>c.classList.toggle('on',i===per));
+  // movimento 4 — encontro: fluxos dos setores para os pontos de convivência
+  FL.forEach((f,i)=>{const s=39.4+i*.09,a=io(seg(t,s,s+1.0));f.path.setAttribute('stroke-dashoffset',1-a);f.path.style.opacity=.85*jout;
+    f.src.setAttribute('r',7*seg(t,s,s+.3)*jout);
+    if(!f.len)f.len=f.path.getTotalLength();
+    f.dots.forEach((d,j)=>{const on=seg(t,s+.8,s+1.2)*jout;const u=((now/1000)*.32+j/3+i*.07)%1;const q=f.path.getPointAtLength(f.len*u);
+      d.setAttribute('cx',q.x);d.setAttribute('cy',q.y);d.setAttribute('r',6.5*on)})});
+  // vitalidade: os encontros acendem ao mesmo tempo
+  const imp=seg(t,40.9,41.7),bloom=Math.sin(Math.PI*seg(t,40.9,42.2)),ph2=(now/1000)%1.8/1.8;
+  HUBS.forEach((h,i)=>{const base=(22+h.n*6)*imp,p=(ph2+i*.17)%1;
+    h.glow.setAttribute('rx',base*1.6+bloom*40);h.glow.setAttribute('ry',(base*1.6+bloom*40)*.52);h.glow.style.opacity=.24*jout;
+    h.r1.setAttribute('rx',(base+p*34)*1.4);h.r1.setAttribute('ry',(base+p*34)*.73);h.r1.style.opacity=(1-p)*imp*jout;
+    h.core.setAttribute('r',(6+h.n*1.5)*imp*jout)});
+  // narrativa causal à esquerda
+  $('chain').style.opacity=seg(t,26.5,27.1)*(1-seg(t,47.8,48.6));
+  const lv=[26.5,29.0,32.4,39.6];chain.forEach((c,i)=>{c.classList.toggle('on',t>=lv[i]);c.classList.toggle('hot',i===3&&t>=39.6)});
+  const ca=out(seg(t,40.2,41.2));$('concl').style.opacity=ca*(1-seg(t,47.8,48.6));$('concl').style.transform=`translateY(${(1-ca)*14}px)`;
+
+  const ts=t-7.4;
+  /* ---- 5. Sennett (40.6–51) ---- */
+  title('t5',ts,41.0,51.0);
+  const se=$('s_esq');op(se,sm(seg(ts,41.0,43.0))*(1-.8*sm(seg(ts,51.2,52.6))));wipe(se,io(seg(ts,41.0,43.2)),100);
+  op($('s_peo'),seg(ts,42.4,43.4)*(1-seg(ts,51,52)));
+  op($('s_int'),seg(ts,44.0,45.2)*(1-seg(ts,51,52)));
+  op($('s_cone'),win(ts,43.6,45.0,48.4,49.8));
+  sights.forEach((s,i)=>{const d=io(seg(ts,43.2+i*.07,44.4+i*.07));s.l.setAttribute('stroke-dashoffset',1-d);s.l.style.opacity=.8*(d>0?1:0)*(1-seg(ts,48.4,49.8));
+    s.e.setAttribute('r',5*win(ts,44.2+i*.07,44.6+i*.07,48.4,49.8))});
+
+  {const c2=out(seg(t,52.6,53.6));$('concl2').style.opacity=c2*(1-seg(t,58.4,59.2));$('concl2').style.transform=`translateY(${(1-c2)*14}px)`}
+  /* ---- 6. síntese (51–57) ---- */
+  const fin=io(seg(ts,51,52.6));diag.style.transform=`translate(${lerp(0,110,fin)}px,${lerp(0,18,fin)}px) scale(${lerp(1,.9,fin)})`;
+  op($('i_base'),ts<51?1:1-.35*fin);
+  [...$('words').children].forEach((w,i)=>{const a=seg(ts,52.2+i*.8,52.9+i*.8);w.style.opacity=a;
+    w.style.transform=`translateY(${(1-out(a))*22}px)`;w.querySelector('u').style.width=out(seg(ts,52.5+i*.8,53.7+i*.8))*(240+i*90)+'px'});
+
+  const n=NAR.find(([a,b])=>t>=a&&t<b);const txt=n?n[2]:'';if($('cap').textContent!==txt)$('cap').textContent=txt;
+}
+const lerpLog=(a,b,x)=>Math.exp(lerp(Math.log(a),Math.log(b),x));
+
+const DUR=57.5,STOPS=window.DECK?[10.5,19.1,40.1,51.5,57.5]:[DUR];
+let t0=0,paused=true,tNow=0,si=0,started=false;
+const fit=()=>{scaleNow=Math.min(innerWidth/1600,innerHeight/900);$('wrap').style.transform=`scale(${scaleNow})`;W=null};
+addEventListener('resize',fit);fit();
+const scrub=$('scrub'),tc=$('tc'),playB=$('play');
+const loop=now=>{
+  if(!paused){tNow=(now-t0)/1000;if(tNow>=STOPS[si]){tNow=STOPS[si];paused=true;if(window.DECK)parent.postMessage({step:si+1,of:STOPS.length},'*');playB.textContent=tNow>=DUR?'Repetir':'Continuar'}}
+  frame(tNow,now);scrub.value=tNow;tc.textContent=tNow.toFixed(1)+' s';requestAnimationFrame(loop)};
+const go=()=>{if(!started){started=true;paused=false;t0=performance.now();return}
+  if(paused){if(tNow>=DUR){tNow=0;si=0}else if(tNow>=STOPS[si]&&si<STOPS.length-1)si++;paused=false;t0=performance.now()-tNow*1000;playB.textContent='Pausar'}};
+playB.addEventListener('click',()=>{if(!paused){paused=true;playB.textContent='Continuar'}else go()});
+scrub.addEventListener('input',()=>{paused=true;started=true;tNow=+scrub.value;si=STOPS.findIndex(s=>s>tNow);if(si<0)si=STOPS.length-1;playB.textContent='Continuar'});
+$('capB').addEventListener('click',()=>document.body.classList.toggle('cap-on'));
+addEventListener('keydown',e=>{if(e.key==='l'||e.key==='L')document.body.classList.toggle('cap-on');if(e.key===' '&&!window.DECK){e.preventDefault();playB.click()}});
+addEventListener('message',e=>{if(e.data==='play')document.fonts.ready.then(go);if(e.data==='cap')document.body.classList.toggle('cap-on')});
+document.fonts.ready.then(()=>{fit();requestAnimationFrame(loop);if(!window.DECK)go()});
+window.__frame=t=>{paused=true;started=true;tNow=t;frame(t,performance.now())};
+}
+</script>
+</body>
+</html>

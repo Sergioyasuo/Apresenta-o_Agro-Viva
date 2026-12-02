@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.DECK=true;document.documentElement.classList.add("deck")</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro-Viva | Implantação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gh.css">
+<style>
+#leg{position:absolute;left:72px;top:214px;display:grid;gap:6px;font:500 19px/1.2 'Inter Tight',sans-serif}
+#leg div{display:flex;gap:12px;align-items:center;opacity:0}
+#leg b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--f);color:var(--l);font:600 14px 'Inter Tight',sans-serif;transition:background .4s}
+#leg div.hot{color:var(--m)}#leg div.hot b{background:var(--m)}
+.alab{font:600 16px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="ttl"><p class="k">Planta de implantação</p><h2>Implantação</h2><span class="ln"></span></div>
+  <div id="leg"></div>
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div class="grain"></div><div id="cap" aria-live="polite"></div>
+</div></div>
+<script src="gh.js"></script>
+<script>
+{
+// ---------- CALIBRAR: posições relativas (0 a 1) dentro da Fig. 59. Tecla G mostra a grade.
+const CFG={
+  acc:[{lab:'Pedestres · praça de chegada',p:[[.02,.66],[.10,.56],[.20,.50]]},
+       {lab:'Fundos · praça agrícola',p:[[.62,.03],[.60,.14],[.55,.22]]},
+       {lab:'Estacionamento · direto à feira',p:[[.44,.98],[.43,.80],[.42,.64]]}],
+  doca:{lab:'Serviço · doca',p:[[.72,.60],[.62,.54],[.56,.46]]},
+  bananal:[.70,.48,.30,.42]   // centro x, centro y, raio x, raio y
+};
+const {C,el,tx,seg,io,out}=GH,sv=GH.svg;
+const BOX=[560,96,960,640];
+const iso=GH.fig(BOX,'img6/s6.webp','Isométrica do bloco 6');
+const F59=GH.fig(BOX,'img/fig59.webp','Fig. 59 · Implantação');
+const F60=GH.fig(BOX,'img/fig60.webp','Fig. 60 · Vista aérea');
+const LEG=['Praça de chegada','Edifício multiuso','Fundo Social','Agro-Viva','Doca','Estacionamento','Praça agrícola','Bananal',"Caixa d'água"];
+const leg=document.getElementById('leg');
+LEG.forEach((n,i)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=i+1;d.append(b,n);leg.appendChild(d)});
+const LD=[...leg.children];
+// definição
+const N=GH.node(sv,{x:110,y:540,w:180,t:'Implantação',ins:['lote','setores'],outs:['acessos','lote']});
+const wL=GH.inW(sv,N.i(0),'lote'),wS=GH.inW(sv,N.i(1),'setores');
+const wO=GH.wire(sv,N.o(0),[1620,770],'acessos',1420,758);
+// sobreposições
+const ban=el('ellipse',{fill:C.m,'fill-opacity':.12,stroke:C.m,'stroke-width':3,'stroke-dasharray':'10 8',opacity:0},sv);
+const AR=CFG.acc.map(()=>GH.arrow(sv,'m',5)),DA=GH.arrow(sv,'v',5);
+const lab=(s,c)=>tx(sv,0,0,s,{class:'alab',fill:c,opacity:0,'text-anchor':'middle'});
+const AL=CFG.acc.map(a=>lab(a.lab,C.m)),DL=lab(CFG.doca.lab,C.f);
+const P=a=>a.map(q=>F59.at(q[0],q[1]));
+const place=(L,q)=>{const[x,y]=F59.at(q[0],q[1]);L.setAttribute('x',Math.min(1500,Math.max(640,x)));L.setAttribute('y',Math.min(790,y+26))};
+GH.mini(8);
+GH.run({stops:[5,9,12.5,17],
+ narr:['Vista de cima, a implantação mostra o Agro-Viva entre as edificações que já existem, sem competir com elas.',
+  'São três acessos. A praça de chegada é a entrada principal de pedestres; os fundos levam ao bananal; o estacionamento chega direto à feira.',
+  'O abastecimento chega pela doca, junto à cozinha. Veículos de serviço e pedestres não se cruzam.',
+  'O bananal acompanha a encosta e envolve o conjunto. O edifício fica dentro da plantação.'],
+ frame(t){
+  // 1. a isométrica gira até virar planta
+  const r=io(seg(t,.6,2.4));
+  iso.d.style.opacity=(1-seg(t,1.4,2.4))*seg(t,0,.3);iso.d.style.transform=`perspective(1600px) rotateX(${r*35}deg) rotate(${r*-20}deg) scale(${1-r*.15})`;
+  F59.d.style.opacity=seg(t,1.2,2.4)*(1-seg(t,14.6,15.6));F59.d.style.transform=`perspective(1600px) rotateX(${(1-r)*-30}deg) rotate(${(1-r)*20}deg) scale(${1.12-r*.12})`;
+  F60.d.style.opacity=seg(t,14.6,15.6);
+  LD.forEach((d,i)=>{d.style.opacity=seg(t,2.2+i*.25,2.6+i*.25);d.classList.toggle('hot',i===7&&t>12.7)});
+  wL.set(io(seg(t,.2,1)));wS.set(io(seg(t,.4,1.2)));N.show(seg(t,.5,1));N.lit(seg(t,5.2,5.6)*(1-seg(t,12.5,13)));
+  // 2. três acessos gerais · 3. doca
+  const fa=1-seg(t,14.3,14.8);
+  AR.forEach((a,i)=>{a.set(P(CFG.acc[i].p),io(seg(t,5.4+i*.9,6.3+i*.9)));a.e.style.opacity=fa;place(AL[i],CFG.acc[i].p[0]);AL[i].setAttribute('opacity',seg(t,6+i*.9,6.4+i*.9)*fa)});
+  DA.set(P(CFG.doca.p),io(seg(t,9.3,10.3)));DA.e.style.opacity=fa;DA.e.setAttribute('stroke-dasharray',t>10.3?'.03 .02':'1 1');
+  place(DL,CFG.doca.p[0]);DL.setAttribute('opacity',seg(t,10,10.5)*fa);
+  // 4. bananal envolve o conjunto, fecha com a vista aérea
+  const[bx,by,rx,ry]=CFG.bananal,[cx,cy]=F59.at(bx,by);
+  ban.setAttribute('cx',cx);ban.setAttribute('cy',cy);ban.setAttribute('rx',rx*F59.r[2]*(.9+.1*out(seg(t,12.7,13.7))));ban.setAttribute('ry',ry*F59.r[3]*(.9+.1*out(seg(t,12.7,13.7))));
+  ban.setAttribute('opacity',seg(t,12.7,13.4)*fa);
+  wO.set(io(seg(t,15.8,16.8)));
+ }});
+}
+</script>
+</body>
+</html>

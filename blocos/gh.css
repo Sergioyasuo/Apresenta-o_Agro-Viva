@@ -1,0 +1,32 @@
+/* Base comum dos blocos 7 a 13 · mesma linguagem dos blocos 1 a 6 */
+:root{--f:#002E27;--m:#D4940A;--l:#F5F0E2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--l)}
+body{display:grid;place-items:center;font:16px/1.4 'Inter Tight',system-ui,sans-serif;color:var(--f)}
+#wrap{position:relative;width:1600px;height:900px;flex:none;transform-origin:50% 50%}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--l)}
+#sv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.1;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ttl{position:absolute;left:72px;top:60px;width:620px;opacity:0}
+.ttl .k{font:500 19px 'Inter Tight',sans-serif;opacity:.75;margin:0 0 10px}
+.ttl h2{margin:0;font:600 50px/1.02 'Inter Tight',sans-serif}
+.ttl .ln{display:block;height:3px;background:var(--m);width:120px;margin-top:18px;transform-origin:0 50%;transform:scaleX(0)}
+#cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);max-width:1100px;padding:12px 20px;border-radius:10px;background:rgba(0,46,39,.9);color:var(--l);font:400 21px/1.4 'Inter Tight',sans-serif;text-align:center;display:none;z-index:5}
+.cap-on #cap{display:block}
+#cap:empty{display:none}
+.fig{position:absolute}
+img.fig{object-fit:contain;mix-blend-mode:multiply;display:block}
+.fig.miss{border:2px dashed rgba(0,46,39,.3);border-radius:8px;display:grid;place-items:center;text-align:center;font:500 20px/1.4 'Inter Tight',sans-serif;color:rgba(0,46,39,.6)}
+.fig.miss small{font-size:14px}
+text{font-family:'Inter Tight',system-ui,sans-serif}
+.tn{font-weight:600;font-size:14px;fill:var(--l)}
+.tg{font-weight:500;font-size:11px;fill:var(--l);opacity:.8}
+.ts{font-weight:500;font-size:13px;fill:var(--f)}
+.tw{font-weight:600;font-size:14px;fill:var(--m)}
+.tl{font-weight:500;font-size:18px;fill:var(--f)}
+.tv{font-weight:600;font-size:18px;fill:var(--f)}
+.tb{font-weight:600;font-size:22px;fill:var(--f)}
+.mono{font:500 14px ui-monospace,'Cascadia Mono',Consolas,monospace;fill:var(--f);white-space:pre}
+.cal line{stroke:#c0392b;stroke-opacity:.5}
+.cal text{font:600 11px ui-monospace,monospace;fill:#c0392b}

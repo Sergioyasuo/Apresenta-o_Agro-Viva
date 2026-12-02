@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.DECK=true;document.documentElement.classList.add("deck")</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro-Viva | Estrutura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gh.css">
+<style>
+.lay .d{font:500 13px 'Inter Tight',sans-serif;fill:#002E27;opacity:.75}
+.alab{font:600 18px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}
+#notes{position:absolute;left:1128px;top:430px;width:400px;display:grid;gap:10px;padding:18px 20px;border-radius:10px;background:rgba(245,240,226,.95);box-shadow:0 0 0 1.5px rgba(0,46,39,.15);font:500 16px/1.3 'Inter Tight',sans-serif;opacity:0}
+#notes b{color:var(--m)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="ttl"><p class="k">Estrutura em madeira lamelada colada</p><h2>A estrutura</h2><span class="ln"></span></div>
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div id="notes"><div><b>Pilar × viga</b> · chapa metálica inserida</div><div><b>Terça × viga</b> · parafusos cruzados</div><div><b>Viga curva</b> · duas partes, emendadas na obra</div><div><b>Montagem</b> · a seco, peças parafusadas</div></div>
+  <div class="grain"></div><div id="cap" aria-live="polite"></div>
+</div></div>
+<script src="gh.js"></script>
+<script>
+{
+// ---------- CALIBRAR: limites das camadas na explodida (0 = topo, 1 = base) e pontos no detalhe do beiral
+const LAY=[ // [topo da camada revelada, centro do rótulo, título, detalhe]
+  [.84,.92,'10 · Fundação','vigas e pilares em concreto'],
+  [.76,.79,'9 · Laje','concreto'],
+  [.61,.69,'7 · Pilares  8 · Contraventamento','MLC, base metálica · X com tirantes'],
+  [.47,.55,'6 · Vigas','curvas transversais e retas longitudinais'],
+  [.33,.41,'5 · Terças','MLC'],
+  [.17,.25,'4 · Painéis','compensado naval 2,20 × 1,60 m'],
+  [0,.08,'1 · Manta  2 · Sheds  3 · Calha','manta de PVC · calha sobre viga']];
+const DET={chapeu:[.80,.03],bota:[.27,.93]};
+const {C,el,tx,seg,io,out,lerp}=GH,sv=GH.svg,$=GH.$;
+const RIT=GH.fig([760,120,780,440],'img/ritmo.webp','Ritmo estrutural · malha e simetria');
+const EXP=GH.fig([900,60,360,660],'img/explodida.webp','Explodida da estrutura');
+const BEI=GH.fig([920,70,600,600],'img/beiral.webp','Detalhe do beiral');
+const QA=GH.fig([1340,150,170,170],'img/qr-arq.png','QR · arquitetura'),QE=GH.fig([1340,400,170,170],'img/qr-est.png','QR · estrutura');
+// ---------- definição
+const sM=GH.slider(sv,{x:60,y:230,w:200,t:'Malha',max:10,d:2,u:' m'}),sB=GH.slider(sv,{x:60,y:460,w:200,t:'Beiral',max:4,d:2,u:' m'});
+const nG=GH.node(sv,{x:270,y:215,w:120,t:'Grade',ins:['malha'],outs:['grade']});
+const nP=GH.node(sv,{x:380,y:300,w:120,t:'Pilares',ins:['grade'],outs:['pilares']});
+const nV=GH.node(sv,{x:490,y:385,w:150,t:'Vigas curvas',ins:['pilares','cobertura','beiral'],outs:['vigas']});
+const nT=GH.node(sv,{x:600,y:505,w:120,t:'Terças',ins:['vigas'],outs:['terças']});
+const nPa=GH.node(sv,{x:710,y:585,w:120,t:'Painéis',ins:['terças'],outs:['painéis']});
+const nR=GH.node(sv,{x:700,y:680,w:190,t:'Rhino.Inside.Revit',ins:['painéis'],outs:['modelo 3D']});
+const W=[GH.wire(sv,sM.o,nG.i(0)),GH.wire(sv,nG.o(0),nP.i(0)),GH.wire(sv,nP.o(0),nV.i(0)),GH.wire(sv,sB.o,nV.i(2)),GH.wire(sv,nV.o(0),nT.i(0)),GH.wire(sv,nT.o(0),nPa.i(0)),GH.wire(sv,nPa.o(0),nR.i(0))];
+const wC=GH.wire(sv,[-20,nV.i(1)[1]],nV.i(1),'cobertura',230,nV.i(1)[1]-12);
+const wOut=GH.wire(sv,nR.o(0),[1620,770],'modelo 3D',1430,758);
+const NODES=[nG,nP,nV,nT,nPa,nR];
+// rótulos das camadas, à direita da explodida
+const LB=LAY.map(()=>{const g=el('g',{class:'lay',opacity:0},sv);return {g,l:el('line',{stroke:C.m,'stroke-width':2},g),t:tx(g,0,0,'',{}),d:tx(g,0,0,'',{class:'d'})}});
+LB.forEach((b,i)=>{b.t.textContent=LAY[i][2];b.t.setAttribute('style',"font:600 16px 'Inter Tight',sans-serif;fill:#002E27");b.d.textContent=LAY[i][3]});
+const ax=tx(sv,0,0,'malha 10,00 × 10,00 m · eixo de simetria',{class:'alab',fill:C.f,opacity:0});
+const hat=tx(sv,0,0,'chapéu · beiral de 4,00 m',{class:'alab',fill:C.m,opacity:0}),boot=tx(sv,0,0,'bota · pé metálico',{class:'alab',fill:C.m,opacity:0});
+const mini=GH.mini(13);
+const ST=[5,10.5,15.5,21,25.5];
+GH.run({stops:ST,
+ narr:['A estrutura segue uma malha regular de dez por dez metros, com peças repetidas e simétricas em relação ao eixo central.',
+  'A base é de concreto. Sobre ela, pilares de madeira lamelada colada com base metálica, contraventados em X com tirantes de aço.',
+  'Sobre as vigas vêm as terças, os painéis de compensado naval, as calhas e os sheds. A manta de PVC fecha a cobertura.',
+  'Chapéu e bota: o beiral longo protege a madeira da chuva, e o pé metálico a afasta da umidade do chão. Tudo é montado a seco, com chapas parafusadas, e as vigas longas chegam em duas partes para caber no transporte.',
+  'A forma saiu do Grasshopper e virou modelo construtivo no Revit. Pelos QR codes, a banca pode percorrer os dois modelos em 3D.'],
+ frame(t){
+  const si=ST.findIndex(s=>t<=s+1e-4);
+  NODES.forEach((n,i)=>n.show(seg(t,.3+i*.12,.7+i*.12)));sM.g.style.opacity=seg(t,.2,.6);sB.g.style.opacity=seg(t,.3,.7);
+  const LIT=[[0],[1,2],[3,4],[2],[5]][si]||[];NODES.forEach((n,i)=>n.lit(LIT.includes(i)&&t>.8?1:0));
+  W[0].set(io(seg(t,.7,1.2)));W[1].set(io(seg(t,5.2,5.7)));W[2].set(io(seg(t,6.6,7.1)));wC.set(io(seg(t,8,8.8)));W[3].set(io(seg(t,8.4,8.9)));
+  W[4].set(io(seg(t,10.7,11.2)));W[5].set(io(seg(t,12.2,12.7)));W[6].set(io(seg(t,21.2,21.8)));wOut.set(io(seg(t,23.8,24.8)));
+  sM.set(10*io(seg(t,1,2.6)));sB.set(4*io(seg(t,8.4,9.6)));
+  // 1. malha e simetria
+  RIT.d.style.opacity=seg(t,.8,1.6)*(1-seg(t,5.2,5.8));ax.setAttribute('x',RIT.r[0]+RIT.r[2]);ax.setAttribute('text-anchor','end');ax.setAttribute('y',RIT.r[1]+RIT.r[3]+30);ax.setAttribute('opacity',seg(t,2.4,3)*(1-seg(t,5.2,5.6)));
+  // 2 e 3. explodida montada de baixo para cima
+  const TH=[[5.6,6.4],[6.4,7.2],[7.2,8.2],[8.6,9.6],[10.8,11.8],[12.2,13.2],[13.6,14.8]];
+  let top=1;TH.forEach(([a,b],i)=>{const k=io(seg(t,a,b));if(k>0)top=lerp(i?LAY[i-1][0]:1,LAY[i][0],k)});
+  const dim=1-.85*seg(t,15.7,16.4)*(1-seg(t,21.1,21.7));
+  EXP.d.style.opacity=seg(t,5.4,5.8)*dim;EXP.d.style.clipPath=`inset(${top*100}% 0 0 0)`;
+  const lo=1-seg(t,15.7,16.2);
+  LB.forEach((b,i)=>{const[,vc]=LAY[i],[x1,y]=EXP.at(.97,vc),k=seg(t,TH[i][1]-.3,TH[i][1]+.2)*lo*(1-seg(t,21.6,22.1));
+    b.l.setAttribute('x1',x1);b.l.setAttribute('x2',x1+30);b.l.setAttribute('y1',y);b.l.setAttribute('y2',y);
+    b.t.setAttribute('x',x1+40);b.t.setAttribute('y',y-2);b.d.setAttribute('x',x1+40);b.d.setAttribute('y',y+16);b.g.setAttribute('opacity',k)});
+  // 4. chapéu e bota
+  const dk=seg(t,15.8,16.6)*(1-seg(t,21,21.6));BEI.d.style.opacity=dk;$('notes').style.opacity=seg(t,17.6,18.2)*(1-seg(t,21,21.6));
+  const[hx,hy]=BEI.at(...DET.chapeu),[bx,by]=BEI.at(...DET.bota);
+  hat.setAttribute('x',hx);hat.setAttribute('y',hy+26);hat.setAttribute('text-anchor','end');hat.setAttribute('opacity',seg(t,16.6,17.1)*dk);
+  boot.setAttribute('x',bx+26);boot.setAttribute('y',by-6);boot.setAttribute('opacity',seg(t,17,17.5)*dk);
+  // 5. Rhino.Inside.Revit e QR codes
+  [QA,QE].forEach((q,i)=>{q.d.style.opacity=seg(t,22.2+i*.4,22.8+i*.4)});mini.all(t>23.4);
+ }});
+}
+</script>
+</body>
+</html>

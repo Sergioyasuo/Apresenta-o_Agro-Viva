@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro-Viva | Apresentação</title>
+<style>
+/* VOICE: apresentação de TFG, sem interface aparente
+   IDEA: um projetor de slides; cada cena espera o comando para seguir
+   PICTURE: as três cenas animadas do Agro-Viva, em ordem
+   COLOUR and TYPE: verde da capa #002E28, linho #F5F0E2, mostarda #D4940A; Inter
+   LAYOUT: tela cheia, controles discretos no rodapé ao passar o mouse */
+:root{color-scheme:dark;--green:#002E28;--linen:#F5F0E2;--gold:#D4940A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--green);overflow:hidden;font:14px/1.4 system-ui,sans-serif}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:transparent;z-index:0}
+iframe.on{z-index:2}
+iframe.leaving{opacity:0;z-index:3;transition:opacity var(--fade,0ms) ease}
+iframe.leaving.start{opacity:1;transition:none}
+.hit{position:fixed;inset:0;z-index:5;cursor:pointer}
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;padding:6px;border-radius:28px;
+  background:rgba(0,30,26,.72);border:1px solid rgba(245,240,226,.18);opacity:0;transition:opacity .3s}
+body:hover .bar,.bar:focus-within{opacity:1}
+.bar button{white-space:nowrap;min-width:44px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:transparent;color:var(--linen);font:500 14px system-ui,sans-serif;cursor:pointer}
+.bar button:hover{background:rgba(245,240,226,.12)}
+.bar button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.bar #menu{display:flex;gap:4px;padding-left:6px;border-left:1px solid rgba(245,240,226,.2)}
+.bar #menu a{white-space:nowrap;color:var(--linen);opacity:.6;text-decoration:none;font:500 13px system-ui,sans-serif;padding:12px 8px;border-radius:16px}
+.bar #menu a:hover,.bar #menu a.on{opacity:1;background:rgba(245,240,226,.12)}
+.bar output{color:var(--linen);opacity:.8;padding:0 6px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="hit" id="hit" title="Clique ou → para avançar"></div>
+<nav class="bar" aria-label="Navegação">
+  <button id="prev" type="button" aria-label="Cena anterior">←</button>
+  <output id="cnt">1 / 21</output>
+  <button id="next" type="button" aria-label="Próxima cena">→</button>
+  <button id="fs" type="button">Tela cheia</button>
+  <span id="menu"></span>
+</nav>
+<script>
+{
+// A lista de blocos vem de blocos.json: {arquivo, nome, passos, fade}. Para incluir, tirar ou reordenar, edite só esse arquivo.
+addEventListener('hashchange',()=>location.reload());
+fetch('blocos.json',{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>{document.getElementById('cnt').textContent='erro ao ler blocos.json'});
+function init(B){
+const SCENES=B.map(b=>'blocos/'+b.arquivo+'#deck');
+const NAMES=B.map(b=>b.nome);
+// #b3 abre só o bloco 3; sem nada, a apresentação inteira
+let ONLY=(/^#b(\d+)$/.exec(location.hash)||[])[1]|0;if(ONLY>B.length)ONLY=0;
+const FADE=B.map(b=>b.fade??600);
+const STEPS=B.map(b=>b.passos||1),done=SCENES.map(()=>0);
+const total=STEPS.reduce((a,b)=>a+b,0),pos=()=>STEPS.slice(0,cur).reduce((a,b)=>a+b,0)+Math.max(1,done[cur]+(moving?1:0));
+let moving=false;
+addEventListener('message',e=>{const d=e.data;if(d&&d.step&&frames[cur]&&e.source===frames[cur].contentWindow){done[cur]=d.step;moving=false;upd()}});
+const upd=()=>{if(ONLY){document.getElementById('cnt').textContent=NAMES[ONLY-1]+' · '+Math.max(1,done[cur]+(moving?1:0))+' / '+STEPS[ONLY-1];return}document.getElementById('cnt').textContent=Math.min(pos(),total)+' / '+total};
+const frames=SCENES.map(()=>null),ready=SCENES.map(()=>false),pending=SCENES.map(()=>false);
+let cur=-1;
+const make=i=>{
+  const f=document.createElement('iframe');f.title='Cena '+(i+1);f.setAttribute('tabindex','-1');
+  f.addEventListener('load',()=>{ready[i]=true;if(pending[i]){pending[i]=false;f.contentWindow.postMessage('play','*')}});
+  ready[i]=false;f.src=SCENES[i];document.body.prepend(f);frames[i]=f;return f;
+};
+const play=i=>{if(ready[i])frames[i].contentWindow.postMessage('play','*');else pending[i]=true};
+const go=(i,fresh)=>{
+  if(i<0||i>=SCENES.length||(i===cur&&!fresh))return;
+  if(i===cur){const f0=frames[i];f0.remove();frames[i]=null;cur=-1}
+  const old=cur>=0?frames[cur]:null;
+  if(fresh&&frames[i]){frames[i].remove();frames[i]=null}
+  const f=frames[i]||make(i);
+  f.classList.add('on');
+  if(old){
+    old.classList.remove('on');
+    const ms=i>cur?FADE[cur]:0;old.style.setProperty('--fade',ms+'ms');
+    old.classList.add('leaving','start');void old.offsetWidth;old.classList.remove('start');
+    setTimeout(()=>{old.classList.remove('leaving');if(i<cur||true){const k=frames.indexOf(old);old.remove();frames[k]=null}},ms+50);
+  }
+  cur=i;done[i]=0;moving=STEPS[i]>1;play(i);
+  // pré-carrega a próxima cena, parada no primeiro quadro
+  if(i+1<SCENES.length&&!frames[i+1]&&inRange(i+1))make(i+1);
+  upd();
+};
+const inRange=i=>!ONLY||i===ONLY-1;
+const next=()=>{if(STEPS[cur]>1&&done[cur]<STEPS[cur]){if(!moving&&done[cur]>0){moving=true;frames[cur].contentWindow.postMessage('play','*');upd()}return}if(inRange(cur+1))go(cur+1)},prev=()=>{if(inRange(cur-1))go(cur-1,true);else go(cur,true)};
+document.getElementById('hit').addEventListener('click',next);
+document.getElementById('next').addEventListener('click',next);
+document.getElementById('prev').addEventListener('click',prev);
+document.getElementById('fs').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}});
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home'){go(0,true)}
+  else if((e.key==='l'||e.key==='L')&&frames[cur])frames[cur].contentWindow.postMessage('cap','*')
+});
+go(ONLY?ONLY-1:0);
+document.getElementById('menu').innerHTML='<a href="#">Tudo</a>'+NAMES.map((n,i)=>`<a href="#b${i+1}"${ONLY===i+1?' class=on':''}>${i+1}. ${n}</a>`).join('');
+}
+}
+</script>
+</body>
+</html>
