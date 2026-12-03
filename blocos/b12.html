@@ -71,20 +71,21 @@ GH.run({stops:[6,11,16],
   // 12.1 o diagrama, o destaque e a nota saem; o zoom volta e a janela se abre; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
   const f0=1-seg(t,.2,1.2),f1=1-seg(t,.05,.6),u=io(seg(t,.1,1.1)),wv=io(seg(t,.6,1.1));
   DC.d.style.opacity=f1;NT.style.opacity=f1;HC.setAttribute('opacity',f1);LC.setAttribute('opacity',f1);FR.setAttribute('opacity',f1);F62.d.style.opacity=f0;
-  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,1.1,1.8))*(1-io(seg(t,7.6,8.2))),rx=72*tilt,ty=TY*tilt;
+  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,8.2,8.9)),rx=72*tilt,ty=TY*tilt;
   const vis=Math.max(1-seg(t,3.8,4.4),seg(t,7,7.6)*(1-seg(t,10,10.6)));   // planta, linha e letra somem quando o corte fica parado
   F61.d.style.opacity=lerp(1,.35,tilt)*vis;
   const Z=plan(lerp(K.s,1,u),LP(K.c,T11.ALVO,u),LP(WC,T11.ALVO,u),LP(T11.WIN,WF,wv),rz,rx,ty);
   const lp=Z(FX((K.r[0]+K.r[2])/2,K.r[3]));LC.setAttribute('x',lp[0].toFixed(1));LC.setAttribute('y',(lp[1]+30).toFixed(1));
+  // a animação da planta é a original (linha horizontal primeiro, depois a planta gira); só os cortes trocam: sobe o B, depois o A
   const rB=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7))),bk=t>=11;
-  FB.d.style.opacity=bk?seg(t,11,11.6):(rB>0?1:0);rise(FB,BOXB,CFG.chaoB,bk?1:rB,[O[0],640],396*KS);
+  FB.d.style.opacity=bk?seg(t,11,11.6):(rB>0?1:0);rise(FB,BOXB,CFG.chaoB,bk?1:rB,[O[0],640],554*KS);
   const[ex,ey0]=FB.at(CFG.eixoB,.3),[,ey1]=FB.at(CFG.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);
-  ax.setAttribute('opacity',seg(t,4.4,4.8)*(1-seg(t,6,6.3))+seg(t,11.6,12));
-  // 12.2 a planta volta, linha A; o Corte A (longitudinal) sobe
-  const kA=io(seg(t,8.2,8.9));
-  const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),O[1]],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?vis:0);
-  const ta=pj([1234.3,486],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,8.8,9.1)*vis);
-  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1-seg(t,11,11.6):0;rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],554*KS);
+  ax.setAttribute('opacity',seg(t,11.6,12));
+  // linha e letra na planta (só no primeiro corte); 12.2 a planta volta, gira, e o Corte A (longitudinal) sobe
+  const kA=io(seg(t,1.2,2)),va=1-seg(t,3.8,4.4);
+  const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),O[1]],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?va:0);
+  const ta=pj([1234.3,486],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,1.8,2.1)*va);
+  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1-seg(t,11,11.6):0;rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],396*KS);
   // 12.3 volta o Corte B, com eixo e setas de água e de ar (é onde o bloco 13 começa)
   AG.set(CFG.agua.map(q=>FB.at(...q)),io(seg(t,11.6,13.2)));AR.set(CFG.ar.map(q=>FB.at(...q)),io(seg(t,13.8,14.8)));
   c2.setAttribute('opacity',seg(t,14,14.5));
