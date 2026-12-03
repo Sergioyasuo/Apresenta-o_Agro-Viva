@@ -57,16 +57,11 @@ const tA=tx(ov,0,0,'A',{class:'tb',fill:C.m,opacity:0});
 // corte que sobe a partir da linha: começa do tamanho da linha, sem altura
 const rise=(F,box,chao,k,c0,len)=>{const ox=box[2]/2,oy=chao*box[3];F.d.style.transformOrigin=`${ox}px ${oy}px`;
   const cx=box[0]+ox,s=lerp(len/box[2],1,k);F.d.style.transform=`translate(${lerp(c0[0]-cx,0,k)}px,${lerp(c0[1]-640,0,k)}px) scale(${s},${k})`};
-// eixo no Corte B
-const ax=el('line',{stroke:C.f,'stroke-width':2,'stroke-dasharray':'12 6 3 6',opacity:0},ov);
-const AG=GH.arrow(ov,'m',4),AR=GH.arrow(ov,'v',4);
-const c2=tx(ov,100,724,'Ar: tijolo vazado nos sanitários → fresta da laje mais alta',{class:'tl',opacity:0});
 const D=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
-GH.run({stops:[6,11,16],
+GH.run({stops:[6,11],
  titles:[[0,'Planta do térreo','O térreo'],[.5,'Cortes B e A','Os cortes']],
  narr:['O corte transversal mostra a simetria em relação ao eixo central e os beirais de quatro metros que protegem as fachadas.',
-  'No corte longitudinal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
-  'De volta ao corte transversal: o ar quente sai pela fresta da laje dos sanitários.'],
+  'No corte longitudinal aparecem os picos da cobertura e os sheds que trazem a luz do sul.'],
  frame(t){
   // 12.1 o diagrama, o destaque e a nota saem; o zoom volta e a janela se abre; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
   const f0=1-seg(t,.2,1.2),f1=1-seg(t,.05,.6),u=io(seg(t,.1,1.1)),wv=io(seg(t,.6,1.1));
@@ -77,18 +72,13 @@ GH.run({stops:[6,11,16],
   const Z=plan(lerp(K.s,1,u),LP(K.c,T11.ALVO,u),LP(WC,T11.ALVO,u),LP(T11.WIN,WF,wv),rz,rx,ty);
   const lp=Z(FX((K.r[0]+K.r[2])/2,K.r[3]));LC.setAttribute('x',lp[0].toFixed(1));LC.setAttribute('y',(lp[1]+30).toFixed(1));
   // a animação da planta é a original (linha horizontal primeiro, depois a planta gira); só os cortes trocam: sobe o B, depois o A
-  const rB=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7))),bk=t>=11;
-  FB.d.style.opacity=bk?seg(t,11,11.6):(rB>0?1:0);rise(FB,BOXB,CFG.chaoB,bk?1:rB,[O[0],640],554*KS);
-  const[ex,ey0]=FB.at(CFG.eixoB,.3),[,ey1]=FB.at(CFG.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);
-  ax.setAttribute('opacity',seg(t,11.6,12));
+  const rB=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7)));
+  FB.d.style.opacity=rB>0?1:0;rise(FB,BOXB,CFG.chaoB,rB,[O[0],640],554*KS);
   // linha e letra na planta (só no primeiro corte); 12.2 a planta volta, gira, e o Corte A (longitudinal) sobe
   const kA=io(seg(t,1.2,2)),va=1-seg(t,3.8,4.4);
   const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),O[1]],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?va:0);
   const ta=pj([1234.3,486],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,1.8,2.1)*va);
-  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1-seg(t,11,11.6):0;rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],396*KS);
-  // 12.3 volta o Corte B, com eixo e setas de água e de ar (é onde o bloco 13 começa)
-  AG.set(CFG.agua.map(q=>FB.at(...q)),io(seg(t,11.6,13.2)));AR.set(CFG.ar.map(q=>FB.at(...q)),io(seg(t,13.8,14.8)));
-  c2.setAttribute('opacity',seg(t,14,14.5));
+  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1:0;rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],396*KS);
  }});
 }
 </script>

@@ -30,7 +30,7 @@ blocos/img4       camadas do bloco 4 · blocos/img6 imagens do bloco 6 · blocos
 | 9 | Forma | 5 |
 | 10 | Folha | 3 |
 | 11 | Térreo | 4 |
-| 12 | Cortes | 3 |
+| 12 | Cortes | 2 |
 | 13 | Estrutura | 5 |
 
 ## Como ver

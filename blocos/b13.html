@@ -27,11 +27,9 @@ const LAY=[[.84,.92,'10 · Fundação','vigas e pilares em concreto'],[.76,.79,'
   [.47,.55,'6 · Vigas','curvas transversais e retas longitudinais'],[.33,.41,'5 · Terças','MLC'],[.17,.25,'4 · Painéis','compensado naval 2,20 × 1,60 m'],[0,.08,'1 · Manta  2 · Sheds  3 · Calha','manta de PVC · calha sobre viga']];
 const DET={chapeu:[.80,.03],bota:[.27,.93]},PONTA=[.1,.72];   // pilar da ponta na explodida, para a aproximação
 const {C,el,tx,seg,io,out,lerp}=GH,$=GH.$,S=CENA,geo=$('geo'),ov=$('ov'),CF=S.CORTE;
-// último quadro do bloco 12: Corte B, eixo e setas
-const FB=GH.fig(S.BOXB,'img/fig64.webp','Fig. 64 · Corte B');FB.d.style.opacity=1;FB.d.style.transformOrigin=`${S.BOXB[2]/2}px ${CF.chaoB*S.BOXB[3]}px`;FB.d.style.transform='translate(0px, 0px) scale(1, 1)';
-const ax=el('line',{stroke:C.f,'stroke-width':2,'stroke-dasharray':'12 6 3 6'},ov);
-const AG=GH.arrow(ov,'m',4),AR=GH.arrow(ov,'v',4);
-const c2=tx(ov,100,724,'Ar: tijolo vazado nos sanitários → fresta da laje mais alta',{class:'tl'});
+// último quadro do bloco 12: Corte A parado; o Corte B entra no lugar dele
+const HA=1500*470/3200,FA=GH.fig([50,640-CF.chaoA*HA,1500,HA],'img/fig63.webp','Fig. 63 · Corte A');FA.d.style.opacity=1;
+const FB=GH.fig(S.BOXB,'img/fig64.webp','Fig. 64 · Corte B');FB.d.style.transformOrigin=`${S.BOXB[2]/2}px ${CF.chaoB*S.BOXB[3]}px`;FB.d.style.transform='translate(0px, 0px) scale(1, 1)';
 const EXP=GH.fig([620,70,380,690],'img/explodida.webp','Explodida da estrutura'),BEI=GH.fig([500,90,640,640],'img/beiral.webp','Detalhe do beiral');
 const QA=GH.fig([1390,170,170,170],'img/qr-arq.png','QR · modelo arquitetônico'),QE=GH.fig([1390,430,170,170],'img/qr-est.png','QR · modelo estrutural');
 const qa=tx(ov,1475,366,'Modelo arquitetônico',{class:'tv','text-anchor':'middle',opacity:0}),qe=tx(ov,1475,626,'Modelo estrutural',{class:'tv','text-anchor':'middle',opacity:0});
@@ -46,12 +44,10 @@ GH.run({stops:[6,11,16,21.5,27],
   'Chapéu e bota: o beiral longo protege a madeira da chuva, e o pé metálico a afasta da umidade do chão. Tudo é montado a seco, com chapas parafusadas, e as vigas longas chegam em duas partes para caber no transporte.',
   'Pelos QR codes, a banca pode percorrer os dois modelos em 3D: o arquitetônico e o estrutural.'],
  frame(t){
-  // primeiro quadro: Corte B com eixo e setas (igual ao fim do bloco 12)
-  const f0=1-seg(t,.1,.6);
-  const[ex,ey0]=FB.at(CF.eixoB,.3),[,ey1]=FB.at(CF.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);ax.setAttribute('opacity',f0);
-  AG.set(CF.agua.map(q=>FB.at(...q)),1);AR.set(CF.ar.map(q=>FB.at(...q)),1);AG.e.style.opacity=AR.e.style.opacity=f0;c2.setAttribute('opacity',f0);
+  // primeiro quadro: Corte A (igual ao fim do bloco 12), que dá lugar ao Corte B
+  FA.d.style.opacity=1-seg(t,.1,.6);
   // 13.1 as peças do Corte B acendem; o corte gira e se repete a cada 10 m
-  FB.d.style.opacity=lerp(1,.25,seg(t,.4,1.2))*(1-seg(t,2.4,3.2));
+  FB.d.style.opacity=seg(t,.1,.6)*lerp(1,.25,seg(t,.6,1.4))*(1-seg(t,2.4,3.2));
   const cm=io(seg(t,2.4,4.6)),P=S.P(S.mix(S.ELEV,ISO13,cm)),vo=seg(t,1,1.8)*(1-seg(t,6,6.6))+(t>=21.6?seg(t,21.8,22.6):0);
   let s='';
   if(t<6.6){s+=S.grid(P,.12*seg(t,3.4,4.4));const Y=[-30,-20,-10,0,10,20,30].sort((a,b)=>P.d(0,a)-P.d(0,b));
