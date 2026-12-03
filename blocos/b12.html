@@ -54,6 +54,8 @@ const plan=(s,c,tg,W,rz,rx,ty)=>{const a=tg[0]-s*c[0],b=tg[1]-s*c[1],id=Math.abs
 const LA=[[398.1,O[1]],[1212.6,O[1]]];
 const lA=el('path',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',fill:'none'},ov);
 const tA=tx(ov,0,0,'A',{class:'tb',fill:C.m,opacity:0});
+// traçado do segundo corte na planta (vertical, gira junto com a planta)
+const LB=[[O[0],O[1]-298.6],[O[0],O[1]+298.6]],lB=el('path',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',fill:'none'},ov);
 // corte que sobe a partir da linha: começa do tamanho da linha, sem altura
 const rise=(F,box,chao,k,c0,len)=>{const ox=box[2]/2,oy=chao*box[3];F.d.style.transformOrigin=`${ox}px ${oy}px`;
   const cx=box[0]+ox,s=lerp(len/box[2],1,k);F.d.style.transform=`translate(${lerp(c0[0]-cx,0,k)}px,${lerp(c0[1]-640,0,k)}px) scale(${s},${k})`};
@@ -78,6 +80,7 @@ GH.run({stops:[6,11],
   const kA=io(seg(t,1.2,2)),va=1-seg(t,3.8,4.4);
   const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),O[1]],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?va:0);
   const ta=pj([1234.3,486],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,1.8,2.1)*va);
+  const kB=io(seg(t,7.6,8.2)),b0=pj(LB[0],rz,rx,ty),b1=pj([O[0],lerp(LB[0][1],LB[1][1],kB)],rz,rx,ty);lB.setAttribute('d',D([b0,b1]));lB.setAttribute('opacity',kB>0?vis:0);
   const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1:0;rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],396*KS);
  }});
 }
