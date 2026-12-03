@@ -6,55 +6,90 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gh.css">
-<style>.alab{font:600 17px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}
-#notes{position:absolute;left:72px;top:640px;width:430px;display:grid;gap:12px;font:500 18px/1.3 'Inter Tight',sans-serif}
-#notes div{opacity:0;padding-left:16px;border-left:3px solid var(--m)}</style>
+<style>.alab{font:600 16px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px;fill:#002E27}
+.nr{font:700 14px 'Inter Tight',sans-serif;fill:#002E27;paint-order:stroke;stroke:#F5F0E2;stroke-width:4px;text-anchor:middle;dominant-baseline:central}
+.th{font:600 12.5px 'Inter Tight',sans-serif;letter-spacing:.05em}.tr{font:400 13px 'Inter Tight',sans-serif;fill:#002E27;font-variant-numeric:tabular-nums}
+.tn2{font:700 12px 'Inter Tight',sans-serif;fill:#D4940A;font-variant-numeric:tabular-nums}
+.note{position:absolute;left:72px;top:700px;width:470px;padding:14px 18px 14px 18px;border-left:3px solid var(--m);background:rgba(245,240,226,.94);border-radius:0 8px 8px 0;font:500 19px/1.35 'Inter Tight',sans-serif;opacity:0}</style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="geo"></g><g id="ln"></g><g id="ov"></g></svg>
-  <div class="ttl"><p class="k">Inspiração da folha da bananeira</p><h2>A folha</h2><span class="ln"></span></div>
-  <div id="notes"><div>Banheiros no centro dos blocos: as pontas recebem vitrines.</div><div>Circulação oeste com recuos que voltam as aberturas para o sul, com vista para a praça.</div></div>
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="pg"></g><g id="ov"></g></svg>
+  <div class="ttl"><p class="k">Inspiração da folha da bananeira</p><h2>Da folha à cobertura</h2><span class="ln"></span></div>
+  <div class="note" id="n1">Banheiros no centro dos blocos: as pontas recebem vitrines.</div>
+  <div class="note" id="n2">Circulação oeste com recuos que voltam as aberturas para o sul, com vista para a praça.</div>
   <div class="grain"></div><div id="cap" aria-live="polite"></div>
 </div></div>
 <script src="gh.js"></script>
-<script src="cena.js"></script>
+<script src="folha.js"></script>
 <script>
 {
-// ---------- CALIBRAR: destaques na Fig. 62 (x, y, largura, altura, de 0 a 1). Tecla G mostra a grade.
-const CFG={feira:[.19,.40,.21,.21],estufa:[.615,.44,.115,.125]};
-const {C,el,tx,seg,io,out,lerp}=GH,$=GH.$,S=CENA,geo=$('geo'),ov=$('ov');
-const F61=GH.fig(S.F61,'img/fig61.webp','Fig. 61 · Planta do térreo'),F62=GH.fig(S.F62,'img/fig62.webp','Fig. 62 · Setorização');
-const CL=S.clima(ov);
-// contador de ambientes e legenda dos setores
-const n58=tx(ov,72,300,'',{style:"font:600 84px 'Inter Tight',sans-serif;fill:#002E27",opacity:0}),t58=tx(ov,72,334,'ambientes no térreo, no mesmo nível',{class:'tl',opacity:0});
-const LG=S.SETOR62.map(([n,c],i)=>{const g=el('g',{opacity:0},ov);el('rect',{x:72,y:392+i*34,width:20,height:20,rx:3,fill:c,stroke:'#002E27','stroke-opacity':.25},g);tx(g,104,407+i*34,n,{class:'tl'});return g});
-const HL=['feira','estufa'].map(k=>({r:el('rect',{fill:C.m,'fill-opacity':.18,stroke:C.m,'stroke-width':3,rx:6,opacity:0},ov),
-  l:tx(ov,0,0,k==='feira'?'Feira · faixa central':'Estufa translúcida · no átrio',{class:'alab',fill:C.f,opacity:0}),c:CFG[k]}));
-const FL=[['ped','m'],['vei','v'],['fun','m'],['doca','s']].map(([k,c])=>{const e=GH.arrow(ov,c==='s'?'v':c,4);if(c==='s')e.e.setAttribute('stroke','#5B6B7A');return {k,e}});
-const NT=[...document.querySelectorAll('#notes div')];
-GH.run({stops:[5.5,9.5,13.5,18],
- titles:[[0,'Inspiração da folha da bananeira','A folha'],[.5,'Planta do térreo','O térreo']],
- narr:['No térreo ficam 58 ambientes, todos no mesmo nível, ligados por um eixo central de circulação.',
+// ---------- CALIBRAR. Planta centralizada e maior (Fig. 61 2000 × 1895 px); Fig. 62 e cobertura na mesma escala.
+// fig61 px → palco: x = 286 + 0,5277·px · y = −10 + 0,5277·py. Números: posições da Prancha 2 (A1), convertidas.
+// DET: detalhe do banheiro e diagrama da circulação oeste (x, y, largura, altura no palco); o diagrama é o último quadro (bloco 12 começa nele)
+const T11={F61:[286,-10,1055.4,1000],F62:[366.63,153.57,866.43,643.82],TOPO:[367.85,145.29,874.71],
+  DET:{ban:[590,230,960,550],cor:[700,190,800,665]}};
+const NUM=[[41,983.1,243.9],[42,1018.7,222.5],[40,914.4,249.2],[55,1060.7,241.2],[54,1147.2,251],[46,997.3,289.3],[51,1108.8,288.4],[53,1163.3,288.4],[11,485.3,224.3],[11,586.1,224.3],[12,702.9,327.6],[40,915.3,334.8],[44,1000,317.8],[43,970.6,292.9],[56,1044.6,305.4],[57,1058.9,344.6],[52,1157.9,341],[45,987.5,357.9],[50,1108.8,357],[48,1095.5,431],[10,463,465.7],[28,789.5,474.6],[47,944.7,474.6],[13,1155.2,514.7],[27,653,609.2],[35,1050,619.9],[21,545.9,673.3],[23,612.8,680.5],[26,671.7,668],[30,880.5,662.6],[31,942.9,662.6],[36,1102.6,663.5],[37,1156.1,663.5],[20,467.4,701.8],[22,545.9,713.4],[24,618.2,715.2],[25,679.8,716.1],[33,979.5,684.9],[38,1032.1,722.3],[34,1058,705.4]];
+// tabela de áreas por ambiente (Tabela 05 do caderno; numeração e totais da Prancha 2)
+const TAB={conv:['Convivência','#9C7F4E','#E3D8C5','617',[['10','Circulação','118'],['11','Sala multiuso','285'],['12','Conj. sanitário','104'],['13','Copa','110']]],
+ com:['Comércio','#B07514','#F0CF86','1.073',[['20','Salão de consumo / atend.','105'],['21','Cozinha / pré-preparo','80,0'],['22','Despensa','40,0'],['23','Vestiário','14,9'],['24','Doca','27,0'],['25','Câmara fria','30,5'],['26','Área para resíduos','37,2'],['27','Área de degustação','57,5'],['28','Feira','675'],['29','Circulação','5,4']]],
+ ens:['Ensino','#4F8C86','#C2DCD9','447',[['30·37','Laboratórios','150'],['31·36','Salas','123'],['32','Sala da coordenação','31,7'],['33','Conj. sanitário','30,1'],['34','Depósito','17,8'],['35','Recepção','28,1'],['38','Circulação','65,6']]],
+ pesq:['Pesquisa','#5B805B','#9EB8A1','341',[['40','Laboratório','147'],['41','Biblioteca','21,9'],['42','Sala de reunião','21,9'],['43','DML','3,4'],['44','Conj. sanitário','8,6'],['45','Recepção','23,1'],['46','Circulação','22,0'],['47','Estufa','73,5'],['48','Sala de apoio à estufa','19,4']]],
+ adm:['Administração','#B26A4A','#E2BBA0','204',[['50','Recepção e espera','22,5'],['51','Sala de espera','40,4'],['52·53','Reunião','39,3'],['54','Equipe administrativa','45,0'],['55','Copa','22,5'],['56','WC','10,3'],['57','DML','22,5']]]};
+const {C,el,tx,seg,io,lerp}=GH,$=GH.$,pg=$('pg'),ov=$('ov');
+const F61=GH.fig(T11.F61,'img/fig61.webp','Fig. 61 · Planta do térreo'),F62=GH.fig(T11.F62,'img/fig62.webp','Fig. 62 · Setorização');
+const DB=GH.fig(T11.DET.ban,'img/det_banheiro.webp','Detalhe do banheiro'),DC=GH.fig(T11.DET.cor,'img/insolacao_oeste.webp','Diagrama da circulação oeste');
+// começa no último quadro do bloco 10: desenho 03, cobertura proposta
+const Fo=FOLHA.mount($('stage'),document.querySelector('#stage .ttl')),D3=Fo.im[2];
+Object.assign(Fo.topo.style,{left:T11.TOPO[0]+'px',top:T11.TOPO[1]+'px',width:T11.TOPO[2]+'px',transform:'none'});
+// o desenho 03 se achata sobre a cobertura vista de cima: cantos do telhado (desenho, px nativos) → cantos do contorno (cobertura, 1400 × 1056)
+const aff=(P,Q)=>{const m=(A)=>[A[1][0]-A[0][0],A[1][1]-A[0][1],A[2][0]-A[0][0],A[2][1]-A[0][1],A[0][0],A[0][1]];return Fo.mul(m(Q),Fo.inv(m(P)))};
+const ts=T11.TOPO[2]/1400,tp=(x,y)=>[T11.TOPO[0]+x*ts,T11.TOPO[1]+y*ts];
+const A3=aff([[10,152],[357,322],[580,180]],[tp(30,1028),tp(1370,1028),tp(1370,30)]),H2=Fo.H[2];
+// ---------- tabela de áreas (esquerda: convivência, comércio, administração · direita: ensino, pesquisa)
+const PAN=[el('rect',{x:56,y:210,width:302,height:488,rx:10,fill:C.l,opacity:0},ov),el('rect',{x:1244,y:210,width:302,height:436,rx:10,fill:C.l,opacity:0},ov)];
+const COLS=[],GR=[];
+const coluna=(x,keys,y)=>{const g=el('g',{opacity:0},ov),nm=el('g',{},g),nu=el('g',{opacity:0},g),W=270;
+  keys.forEach(k=>{const[n,c,ch,tot,rows]=TAB[k],sg=el('g',{opacity:0},g);GR.push(sg);
+    const chip=el('rect',{x,y:y+3,width:14,height:14,rx:3,fill:ch,stroke:C.f,'stroke-opacity':.25},nu);
+    const h=el('g',{},sg);tx(h,x,y+15,n.toUpperCase(),{class:'th',fill:c});tx(sg,x+W,y+15,tot+' m²',{class:'th','text-anchor':'end',fill:C.f});
+    el('line',{x1:x,x2:x+W,y1:y+21,y2:y+21,stroke:c,'stroke-width':2},sg);nm.appendChild(h);y+=24;
+    rows.forEach(([no,a,v])=>{tx(nu,x,y+13,no,{class:'tn2'});const r=tx(sg,x,y+13,a,{class:'tr'});nm.appendChild(r);
+      tx(sg,x+W,y+13,v+' m²',{class:'tr','text-anchor':'end'});el('line',{x1:x,x2:x+W,y1:y+17,y2:y+17,stroke:C.f,'stroke-opacity':.08},sg);y+=17});
+    y+=12});
+  // os nomes ficam num grupo próprio, que abre espaço para os números ao ligar a setorização
+  g.appendChild(nm);COLS.push({g,nm,nu});return y};
+coluna(72,['conv','com','adm'],226);
+const yF=coluna(1262,['ens','pesq'],226),FT=el('g',{opacity:0},ov);
+[['Circulação central','1.603'],['Átrios centrais','238']].forEach(([a,v],i)=>{tx(FT,1262,yF+13+i*17,a,{class:'tr'});tx(FT,1532,yF+13+i*17,v+' m²',{class:'tr','text-anchor':'end'})});
+el('line',{x1:1262,x2:1532,y1:yF+40,y2:yF+40,stroke:C.f,'stroke-width':1.5},FT);
+tx(FT,1262,yF+58,'ÁREA CONSTRUÍDA',{class:'th',fill:C.f});tx(FT,1532,yF+58,'4.285 m²',{class:'th','text-anchor':'end',fill:C.f});
+// ---------- números na planta (por setor, na ordem da tabela)
+const SEQ={1:0,2:1,3:2,4:3,5:4},NB=NUM.map(([n,x,y])=>({k:SEQ[String(n)[0]],e:tx(pg,x,y,n,{class:'nr',opacity:0})}));
+const N1=$('n1'),N2=$('n2');
+GH.run({stops:[6,10,15,20],
+ titles:[[0,'Inspiração da folha da bananeira','Da folha à cobertura'],[.5,'Planta do térreo','O térreo']],
+ narr:['No térreo, todos os ambientes ficam no mesmo nível, ligados por um eixo central de circulação. A tabela reúne a área de cada ambiente, por setor.',
   'Do lado da praça ficam os usos abertos ao público. Do outro lado, mais reservados, ensino, pesquisa e administração. Os átrios separam os blocos e levam luz e ventilação.',
-  'A feira ocupa a faixa central. A estufa fica no meio do átrio, toda translúcida: quem passa vê a pesquisa acontecendo.',
-  'Os banheiros ficam no centro dos blocos, porque as pontas recebem vitrines. A oeste, a parede tem recuos que voltam as aberturas para o sul, com vista para a praça.'],
+  'No bloco de ensino, os banheiros ficam no centro, porque as pontas recebem as vitrines.',
+  'A circulação oeste ganha recuos que voltam as aberturas para o sul: em vez do poente e do estacionamento, a vista se abre para a praça.'],
  frame(t){
-  // 11.1 as setas somem; a câmera volta para cima; a cobertura fica transparente e revela a planta
-  const cam=S.mix(S.ISO,S.TOP,io(seg(t,.6,2.6))),P=S.P(cam),ar=1-seg(t,.1,.6);
-  CL(P,[[1,1],[1,1],1,[1,1,1]],ar);
-  geo.innerHTML=S.forma(P,Object.assign({},S.FORMA_FIM,{hills:0,gs:1,alpha:1-seg(t,2.2,3.2)}));
-  const lo=seg(t,2.2,3)*(1-seg(t,4.6,5.4));$('ln').innerHTML=lo>0?S.roofLines(P,{kx:1,ky:1,c:1,g:1},lo):'';
-  F61.d.style.opacity=seg(t,1.8,3.2);
-  n58.textContent=Math.round(58*out(seg(t,3.2,4.6)));n58.setAttribute('opacity',seg(t,3.2,3.5));t58.setAttribute('opacity',seg(t,3.4,3.8));
-  // 11.2 setores · 11.3 feira e estufa · 11.4 fluxos
-  F62.d.style.opacity=seg(t,5.8,7);LG.forEach((g,i)=>g.setAttribute('opacity',seg(t,6.4+i*.25,6.8+i*.25)));
-  HL.forEach((h,i)=>{const[x,y,w,hh]=h.c,[a,b]=F62.at(x,y),k=seg(t,9.8+i*.8,10.4+i*.8)*(1-seg(t,13.6,14.1));
-    h.r.setAttribute('x',a);h.r.setAttribute('y',b);h.r.setAttribute('width',w*F62.r[2]);h.r.setAttribute('height',hh*F62.r[3]);h.r.setAttribute('opacity',k);
-    h.l.setAttribute('x',a);h.l.setAttribute('y',b-10);h.l.setAttribute('opacity',k)});
-  FL.forEach((f,i)=>f.e.set(S.FLUXOS[f.k],io(seg(t,13.8+i*.5,14.9+i*.5))));
-  if(t>15.9+1)FL[3].e.e.setAttribute('stroke-dasharray','.03 .02');else FL[3].e.e.setAttribute('stroke-dasharray','1 1');
-  NT.forEach((d,i)=>d.style.opacity=seg(t,15.6+i*.6,16.1+i*.6));
+  // 11.1 a trilha sai; o desenho 03 se achata sobre a cobertura vista de cima, que fica transparente e revela a planta
+  const e=io(seg(t,.3,2.2));Fo.mat(D3,H2.map((v,i)=>lerp(v,A3[i],e)),1-seg(t,1.3,2.3));Fo.im.forEach((x,i)=>{if(i!==2)x.style.opacity=0});
+  Fo.ln.innerHTML='';Fo.crumb.style.opacity=(1-seg(t,.1,.6)).toFixed(3);Fo.cs.forEach((x,i)=>x.style.opacity=i===2?1:.32);
+  Fo.topo.style.opacity=(seg(t,1.2,2.2)*(1-.6*seg(t,2.6,3.6))*(1-seg(t,4.2,5))).toFixed(3);
+  const pf=1-seg(t,10.2,10.9);   // a planta sai para dar lugar aos detalhes
+  F61.d.style.opacity=seg(t,2.4,3.6)*pf;
+  const fz=1-seg(t,10.1,10.7);
+  PAN.forEach(p=>p.setAttribute('opacity',.9*seg(t,3.8,4.4)*fz));COLS.forEach(c=>c.g.setAttribute('opacity',seg(t,4,4.6)*fz));
+  GR.forEach((g,i)=>g.setAttribute('opacity',seg(t,4+i*.15,4.6+i*.15)));FT.setAttribute('opacity',seg(t,4.8,5.4)*fz);
+  // 11.2 setorização: legenda dos ambientes com os números (tabela e planta)
+  F62.d.style.opacity=seg(t,6.3,7.5)*pf;const kn=io(seg(t,6.8,7.6));
+  COLS.forEach(c=>{c.nm.setAttribute('transform',`translate(${(42*kn).toFixed(2)} 0)`);c.nu.setAttribute('opacity',seg(t,7.2,7.8))});
+  NB.forEach(n=>n.e.setAttribute('opacity',seg(t,7.2+n.k*.3,7.6+n.k*.3)*fz));
+  // 11.3 detalhe do banheiro do bloco de ensino · 11.4 diagrama da circulação oeste
+  DB.d.style.opacity=seg(t,10.8,11.6)*(1-seg(t,15.1,15.6));DC.d.style.opacity=seg(t,15.5,16.4);
+  N1.style.opacity=seg(t,11.6,12.2)*(1-seg(t,15.1,15.5));N2.style.opacity=seg(t,16.4,17);
  }});
 }
 </script>

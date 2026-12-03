@@ -7,14 +7,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gh.css">
 <style>.alab{font:600 16px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}
-#notes{position:absolute;left:72px;top:640px;width:430px;display:grid;gap:12px;font:500 18px/1.3 'Inter Tight',sans-serif}
-#notes div{padding-left:16px;border-left:3px solid var(--m)}</style>
+.note{position:absolute;left:72px;top:700px;width:470px;padding:14px 18px 14px 18px;border-left:3px solid var(--m);background:rgba(245,240,226,.94);border-radius:0 8px 8px 0;font:500 19px/1.35 'Inter Tight',sans-serif}</style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="ov"></g></svg>
+  <svg id="sv" viewBox="0 0 1600 900" aria-hidden="true"><g id="pg"></g><g id="ov"></g></svg>
   <div class="ttl"><p class="k">Planta do térreo</p><h2>O térreo</h2><span class="ln"></span></div>
-  <div id="notes"><div>Banheiros no centro dos blocos: as pontas recebem vitrines.</div><div>Circulação oeste com recuos que voltam as aberturas para o sul, com vista para a praça.</div></div>
+  <div class="note" id="n2">Circulação oeste com recuos que voltam as aberturas para o sul, com vista para a praça.</div>
   <div class="grain"></div><div id="cap" aria-live="polite"></div>
 </div></div>
 <script src="gh.js"></script>
@@ -23,24 +22,23 @@
 {
 // posições nos cortes: CENA.CORTE (cena.js), compartilhado com o bloco 13
 const CFG=CENA.CORTE;
-const {C,el,tx,seg,io,lerp}=GH,$=GH.$,S=CENA,ov=$('ov');
-const F61=GH.fig(S.F61,'img/fig61.webp','Fig. 61 · Planta do térreo'),F62=GH.fig(S.F62,'img/fig62.webp','Fig. 62 · Setorização');
-F61.d.style.opacity=1;F62.d.style.opacity=1;
+const {C,el,tx,seg,io,lerp}=GH,$=GH.$,S=CENA,ov=$('ov'),pg=$('pg');
+// planta do térreo na posição do bloco 11 (centralizada e maior); último quadro do 11 = diagrama da circulação oeste
+const T11={F61:[286,-10,1055.4,1000],F62:[366.63,153.57,866.43,643.82],DC:[700,190,800,665]};
+const F61=GH.fig(T11.F61,'img/fig61.webp','Fig. 61 · Planta do térreo'),F62=GH.fig(T11.F62,'img/fig62.webp','Fig. 62 · Setorização');
+const DC=GH.fig(T11.DC,'img/insolacao_oeste.webp','Diagrama da circulação oeste');DC.d.style.opacity=1;
 // cortes: chão do Corte B em y = 640 (é onde o bloco 13 começa)
 const WB=S.WB,HB=S.HB,BOXB=S.BOXB,WA=1500,HA=WA*470/3200,BOXA=[50,640-CFG.chaoA*HA,WA,HA];
 const FA=GH.fig(BOXA,'img/fig63.webp','Fig. 63 · Corte A'),FB=GH.fig(BOXB,'img/fig64.webp','Fig. 64 · Corte B');
-// último quadro do bloco 11: contador, legenda, fluxos, notas
-const n58=tx(ov,72,300,'58',{style:"font:600 84px 'Inter Tight',sans-serif;fill:#002E27"}),t58=tx(ov,72,334,'ambientes no térreo, no mesmo nível',{class:'tl'});
-const LG=S.SETOR62.map(([n,c],i)=>{const g=el('g',{},ov);el('rect',{x:72,y:392+i*34,width:20,height:20,rx:3,fill:c,stroke:'#002E27','stroke-opacity':.25},g);tx(g,104,407+i*34,n,{class:'tl'});return g});
-const FL=[['ped','m'],['vei','v'],['fun','m'],['doca','s']].map(([k,c])=>{const e=GH.arrow(ov,c==='s'?'v':c,4);if(c==='s')e.e.setAttribute('stroke','#5B6B7A');e.set(S.FLUXOS[k],1);return e});
-FL[3].e.setAttribute('stroke-dasharray','.03 .02');
-const NT=$('notes');
+const NT=$('n2');
 // a planta inclina para trás em torno da linha de corte (mesma conta do CSS: rotateZ, rotateX com perspectiva, translateY)
-const O=[1000,460],PP=1600;
+// O = cruzamento dos eixos na planta; com a planta inclinada, o eixo cai em y = 640 (TY)
+const O=[805.35,475.13],PP=1600,TY=640-O[1],KS=1.3574;   // KS: escala da planta nova em relação à antiga
 const tf=(rz,rx,ty)=>`translateY(${ty}px) perspective(${PP}px) rotateX(${rx}deg) rotate(${rz}deg)`;
 const pj=([x,y],rz,rx,ty)=>{const a=rz*Math.PI/180,dx0=x-O[0],dy0=y-O[1],dx=dx0*Math.cos(a)-dy0*Math.sin(a),dy=dx0*Math.sin(a)+dy0*Math.cos(a),r=rx*Math.PI/180,z=dy*Math.sin(r),k=PP/(PP-z);return[O[0]+dx*k,O[1]+dy*Math.cos(r)*k+ty]};
-[F61,F62].forEach(f=>{f.d.style.transformOrigin=`${O[0]-f.r[0]}px ${O[1]-f.r[1]}px`});
-const LA=[[700,460],[1300,460]],LB=[[1000,240],[1000,680]];
+[F61,F62].forEach(f=>{const b=T11[f===F61?'F61':'F62'];f.d.style.transformOrigin=`${-b[0]}px ${-b[1]}px`});
+const plan=(rz,rx,ty)=>{const r=(rx||rz)?`translate(${O[0]}px,${O[1]}px) ${tf(rz,rx,ty)} translate(${-O[0]}px,${-O[1]}px)`:'none';[F61,F62].forEach(f=>f.d.style.transform=r)};
+const LA=[[398.1,O[1]],[1212.6,O[1]]];
 const lA=el('path',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',fill:'none'},ov);
 const tA=tx(ov,0,0,'A',{class:'tb',fill:C.m,opacity:0});
 // corte que sobe a partir da linha: começa do tamanho da linha, sem altura
@@ -57,21 +55,22 @@ GH.run({stops:[6,11,16],
   'No corte longitudinal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
   'De volta ao corte transversal: o ar quente sai pela fresta da laje dos sanitários.'],
  frame(t){
-  // 12.1 fluxos e setores somem; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
-  const f0=1-seg(t,.2,1.2);[n58,t58,...LG].forEach(e=>e.setAttribute('opacity',f0));FL.forEach(f=>f.e.style.opacity=f0);NT.style.opacity=f0;
-  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,.6,1.3))*(1-io(seg(t,7.6,8.2))),rx=72*tilt,ty=180*tilt;
-  F62.d.style.opacity=f0;const vis=Math.max(1-seg(t,3.8,4.4),seg(t,7,7.6)*(1-seg(t,10,10.6)));   // planta, linha e letra somem quando o corte fica parado
-  F61.d.style.opacity=lerp(1,.35,tilt)*vis;
-  [F61,F62].forEach(f=>f.d.style.transform=(rx||rz)?tf(rz,rx,ty):'none');
+  // 12.1 o diagrama e a nota saem e a planta volta; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
+  const f1=1-seg(t,.05,.6),pin=seg(t,.3,1.1);
+  DC.d.style.opacity=f1;NT.style.opacity=f1;F62.d.style.opacity=0;
+  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,.6,1.3))*(1-io(seg(t,7.6,8.2))),rx=72*tilt,ty=TY*tilt;
+  const vis=Math.max(1-seg(t,3.8,4.4),seg(t,7,7.6)*(1-seg(t,10,10.6)));   // planta, linha e letra somem quando o corte fica parado
+  F61.d.style.opacity=lerp(1,.35,tilt)*vis*pin;
+  plan(rz,rx,ty);
   const rB=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7))),bk=t>=11;
-  FB.d.style.opacity=bk?seg(t,11,11.6):(rB>0?1:0);rise(FB,BOXB,CFG.chaoB,bk?1:rB,[1000,640],396);
+  FB.d.style.opacity=bk?seg(t,11,11.6):(rB>0?1:0);rise(FB,BOXB,CFG.chaoB,bk?1:rB,[O[0],640],396*KS);
   const[ex,ey0]=FB.at(CFG.eixoB,.3),[,ey1]=FB.at(CFG.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);
   ax.setAttribute('opacity',seg(t,4.4,4.8)*(1-seg(t,6,6.3))+seg(t,11.6,12));
   // 12.2 a planta volta, linha A; o Corte A (longitudinal) sobe
   const kA=io(seg(t,8.2,8.9));
-  const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),460],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?vis:0);
-  const ta=pj([1316,468],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,8.8,9.1)*vis);
-  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1-seg(t,11,11.6):0;rise(FA,BOXA,CFG.chaoA,rA,[1000,640],554);
+  const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),O[1]],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?vis:0);
+  const ta=pj([1234.3,486],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,8.8,9.1)*vis);
+  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1-seg(t,11,11.6):0;rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],554*KS);
   // 12.3 volta o Corte B, com eixo e setas de água e de ar (é onde o bloco 13 começa)
   AG.set(CFG.agua.map(q=>FB.at(...q)),io(seg(t,11.6,13.2)));AR.set(CFG.ar.map(q=>FB.at(...q)),io(seg(t,13.8,14.8)));
   c2.setAttribute('opacity',seg(t,14,14.5));
