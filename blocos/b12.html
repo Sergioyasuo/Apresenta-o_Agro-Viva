@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gh.css">
 <style>.alab{font:600 16px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}
-.note{position:absolute;left:72px;top:700px;width:470px;padding:14px 18px 14px 18px;border-left:3px solid var(--m);background:rgba(245,240,226,.94);border-radius:0 8px 8px 0;font:500 19px/1.35 'Inter Tight',sans-serif}</style>
+.note{position:absolute;left:50px;top:722px;width:560px;box-sizing:border-box;padding:14px 18px 14px 18px;border-left:3px solid var(--m);background:rgba(245,240,226,.94);border-radius:0 8px 8px 0;font:500 19px/1.35 'Inter Tight',sans-serif}</style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
@@ -23,21 +23,34 @@
 // posições nos cortes: CENA.CORTE (cena.js), compartilhado com o bloco 13
 const CFG=CENA.CORTE;
 const {C,el,tx,seg,io,lerp}=GH,$=GH.$,S=CENA,ov=$('ov'),pg=$('pg');
-// planta do térreo na posição do bloco 11 (centralizada e maior); último quadro do 11 = diagrama da circulação oeste
-const T11={F61:[286,-10,1055.4,1000],F62:[366.63,153.57,866.43,643.82],DC:[700,190,800,665]};
+// planta do térreo na posição do bloco 11; último quadro do 11 = zoom na circulação oeste dentro da janela WIN, com o diagrama grande
+const T11={F61:[286,-10,1055.4,1000],F62:[366.63,153.57,866.43,643.82],COR:{c:[1020,729.8],s:2.2,r:[1187,1376,1595,1429]},ALVO:[1000,430],WIN:[50,220,610,700],DC:[680,130,860,715]};
 const F61=GH.fig(T11.F61,'img/fig61.webp','Fig. 61 · Planta do térreo'),F62=GH.fig(T11.F62,'img/fig62.webp','Fig. 62 · Setorização');
 const DC=GH.fig(T11.DC,'img/insolacao_oeste.webp','Diagrama da circulação oeste');DC.d.style.opacity=1;
 // cortes: chão do Corte B em y = 640 (é onde o bloco 13 começa)
 const WB=S.WB,HB=S.HB,BOXB=S.BOXB,WA=1500,HA=WA*470/3200,BOXA=[50,640-CFG.chaoA*HA,WA,HA];
 const FA=GH.fig(BOXA,'img/fig63.webp','Fig. 63 · Corte A'),FB=GH.fig(BOXB,'img/fig64.webp','Fig. 64 · Corte B');
 const NT=$('n2');
+// último quadro do bloco 11: janela recortada, destaque da circulação e rótulo
+const sv=$('sv'),cp=el('clipPath',{id:'cw'},sv),cr=el('rect',{rx:10},cp),wr=el('g',{'clip-path':'url(#cw)'});sv.insertBefore(wr,ov);wr.appendChild(pg);
+const FR=el('rect',{rx:10,fill:'none',stroke:C.f,'stroke-opacity':.3,'stroke-width':1.5},ov);
+const FX=(px,py)=>[286+px*.5277,-10+py*.527704],K=T11.COR,[ca,cb]=FX(K.r[0],K.r[1]),[cc,cd]=FX(K.r[2],K.r[3]);
+const HC=el('rect',{x:ca,y:cb,width:cc-ca,height:cd-cb,fill:C.m,'fill-opacity':.16,stroke:C.m,'stroke-width':3.5,'vector-effect':'non-scaling-stroke'},pg);
+const LC=tx(wr,0,0,'recuos com aberturas para o sul',{class:'alab','text-anchor':'middle',fill:C.f});
+const WF=[0,0,1600,900],WC=[(T11.WIN[0]+T11.WIN[2])/2,(T11.WIN[1]+T11.WIN[3])/2],LP=(A,B,k)=>A.map((v,i)=>lerp(v,B[i],k));
 // a planta inclina para trás em torno da linha de corte (mesma conta do CSS: rotateZ, rotateX com perspectiva, translateY)
 // O = cruzamento dos eixos na planta; com a planta inclinada, o eixo cai em y = 640 (TY)
 const O=[805.35,475.13],PP=1600,TY=640-O[1],KS=1.3574;   // KS: escala da planta nova em relação à antiga
 const tf=(rz,rx,ty)=>`translateY(${ty}px) perspective(${PP}px) rotateX(${rx}deg) rotate(${rz}deg)`;
 const pj=([x,y],rz,rx,ty)=>{const a=rz*Math.PI/180,dx0=x-O[0],dy0=y-O[1],dx=dx0*Math.cos(a)-dy0*Math.sin(a),dy=dx0*Math.sin(a)+dy0*Math.cos(a),r=rx*Math.PI/180,z=dy*Math.sin(r),k=PP/(PP-z);return[O[0]+dx*k,O[1]+dy*Math.cos(r)*k+ty]};
 [F61,F62].forEach(f=>{const b=T11[f===F61?'F61':'F62'];f.d.style.transformOrigin=`${-b[0]}px ${-b[1]}px`});
-const plan=(rz,rx,ty)=>{const r=(rx||rz)?`translate(${O[0]}px,${O[1]}px) ${tf(rz,rx,ty)} translate(${-O[0]}px,${-O[1]}px)`:'none';[F61,F62].forEach(f=>f.d.style.transform=r)};
+// zoom (vindo do bloco 11, recortado pela janela W) composto com a inclinação; o recorte só existe antes de a planta girar
+const plan=(s,c,tg,W,rz,rx,ty)=>{const a=tg[0]-s*c[0],b=tg[1]-s*c[1],id=Math.abs(s-1)<1e-4&&Math.abs(a)<.01&&Math.abs(b)<.01,z=id?'':`matrix(${s.toFixed(4)},0,0,${s.toFixed(4)},${a.toFixed(2)},${b.toFixed(2)}) `;
+  const full=W[0]<=0&&W[1]<=0&&W[2]>=1600&&W[3]>=900,r=(rx||rz)?`translate(${O[0]}px,${O[1]}px) ${tf(rz,rx,ty)} translate(${-O[0]}px,${-O[1]}px)`:'';
+  [F61,F62].forEach(f=>{const B=T11[f===F61?'F61':'F62'];f.d.style.transform=(z+r)||'none';
+    const q=v=>Math.max(0,v).toFixed(1)+'px';f.d.style.clipPath=full?'none':`inset(${q((W[1]-b)/s-B[1])} ${q(B[2]-((W[2]-a)/s-B[0]))} ${q(B[3]-((W[3]-b)/s-B[1]))} ${q((W[0]-a)/s-B[0])} round ${(10/s).toFixed(1)}px)`});
+  pg.setAttribute('transform',z.trim());[['x',W[0]],['y',W[1]],['width',W[2]-W[0]],['height',W[3]-W[1]]].forEach(([k,v])=>{cr.setAttribute(k,v);FR.setAttribute(k,v)});
+  return p=>[s*p[0]+a,s*p[1]+b]};
 const LA=[[398.1,O[1]],[1212.6,O[1]]];
 const lA=el('path',{stroke:C.m,'stroke-width':3,'stroke-dasharray':'14 6 3 6',fill:'none'},ov);
 const tA=tx(ov,0,0,'A',{class:'tb',fill:C.m,opacity:0});
@@ -55,13 +68,14 @@ GH.run({stops:[6,11,16],
   'No corte longitudinal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
   'De volta ao corte transversal: o ar quente sai pela fresta da laje dos sanitários.'],
  frame(t){
-  // 12.1 o diagrama e a nota saem e a planta volta; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
-  const f1=1-seg(t,.05,.6),pin=seg(t,.3,1.1);
-  DC.d.style.opacity=f1;NT.style.opacity=f1;F62.d.style.opacity=0;
-  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,.6,1.3))*(1-io(seg(t,7.6,8.2))),rx=72*tilt,ty=TY*tilt;
+  // 12.1 o diagrama, o destaque e a nota saem; o zoom volta e a janela se abre; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
+  const f0=1-seg(t,.2,1.2),f1=1-seg(t,.05,.6),u=io(seg(t,.1,1.1)),wv=io(seg(t,.6,1.1));
+  DC.d.style.opacity=f1;NT.style.opacity=f1;HC.setAttribute('opacity',f1);LC.setAttribute('opacity',f1);FR.setAttribute('opacity',f1);F62.d.style.opacity=f0;
+  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,1.1,1.8))*(1-io(seg(t,7.6,8.2))),rx=72*tilt,ty=TY*tilt;
   const vis=Math.max(1-seg(t,3.8,4.4),seg(t,7,7.6)*(1-seg(t,10,10.6)));   // planta, linha e letra somem quando o corte fica parado
-  F61.d.style.opacity=lerp(1,.35,tilt)*vis*pin;
-  plan(rz,rx,ty);
+  F61.d.style.opacity=lerp(1,.35,tilt)*vis;
+  const Z=plan(lerp(K.s,1,u),LP(K.c,T11.ALVO,u),LP(WC,T11.ALVO,u),LP(T11.WIN,WF,wv),rz,rx,ty);
+  const lp=Z(FX((K.r[0]+K.r[2])/2,K.r[3]));LC.setAttribute('x',lp[0].toFixed(1));LC.setAttribute('y',(lp[1]+30).toFixed(1));
   const rB=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7))),bk=t>=11;
   FB.d.style.opacity=bk?seg(t,11,11.6):(rB>0?1:0);rise(FB,BOXB,CFG.chaoB,bk?1:rB,[O[0],640],396*KS);
   const[ex,ey0]=FB.at(CFG.eixoB,.3),[,ey1]=FB.at(CFG.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);
