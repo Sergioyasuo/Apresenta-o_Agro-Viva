@@ -71,7 +71,7 @@ GH.run({stops:[6,11,16],
   // 12.1 o diagrama, o destaque e a nota saem; o zoom volta e a janela se abre; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
   const f0=1-seg(t,.2,1.2),f1=1-seg(t,.05,.6),u=io(seg(t,.1,1.1)),wv=io(seg(t,.6,1.1));
   DC.d.style.opacity=f1;NT.style.opacity=f1;HC.setAttribute('opacity',f1);LC.setAttribute('opacity',f1);FR.setAttribute('opacity',f1);F62.d.style.opacity=f0;
-  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,8.2,8.9)),rx=72*tilt,ty=TY*tilt;
+  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=90*io(seg(t,8.2,8.9))   /* gira para o outro lado: a planta olha para a frente do edifício, como o Corte A */,rx=72*tilt,ty=TY*tilt;
   const vis=Math.max(1-seg(t,3.8,4.4),seg(t,7,7.6)*(1-seg(t,10,10.6)));   // planta, linha e letra somem quando o corte fica parado
   F61.d.style.opacity=lerp(1,.35,tilt)*vis;
   const Z=plan(lerp(K.s,1,u),LP(K.c,T11.ALVO,u),LP(WC,T11.ALVO,u),LP(T11.WIN,WF,wv),rz,rx,ty);
