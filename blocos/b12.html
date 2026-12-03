@@ -52,24 +52,27 @@ const AG=GH.arrow(ov,'m',4),AR=GH.arrow(ov,'v',4);
 const c2=tx(ov,100,724,'Ar: tijolo vazado nos sanitários → fresta da laje mais alta',{class:'tl',opacity:0});
 const D=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
 GH.run({stops:[6,11,16],
- titles:[[0,'Planta do térreo','O térreo'],[.5,'Cortes A e B','Os cortes']],
- narr:['No corte transversal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
-  'O corte longitudinal mostra a simetria em relação ao eixo central e os beirais de quatro metros que protegem as fachadas.',
-  'O ar quente sai pela fresta da laje dos sanitários.'],
+ titles:[[0,'Planta do térreo','O térreo'],[.5,'Cortes B e A','Os cortes']],
+ narr:['O corte transversal mostra a simetria em relação ao eixo central e os beirais de quatro metros que protegem as fachadas.',
+  'No corte longitudinal aparecem os picos da cobertura e os sheds que trazem a luz do sul.',
+  'De volta ao corte transversal: o ar quente sai pela fresta da laje dos sanitários.'],
  frame(t){
-  // 12.1 fluxos e setores somem; linha A; a planta inclina e o Corte A sobe
+  // 12.1 fluxos e setores somem; a planta gira e inclina; o Corte B (transversal) sobe e mostra o eixo
   const f0=1-seg(t,.2,1.2);[n58,t58,...LG].forEach(e=>e.setAttribute('opacity',f0));FL.forEach(f=>f.e.style.opacity=f0);NT.style.opacity=f0;
-  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,8.2,8.9)),rx=72*tilt,ty=180*tilt;
-  F62.d.style.opacity=f0;F61.d.style.opacity=lerp(1,.35,tilt)*(1-seg(t,11,11.6));
+  const tilt=io(seg(t,2,3))*(1-io(seg(t,7,7.6)))+io(seg(t,8.9,9.5)),rz=-90*io(seg(t,.6,1.3))*(1-io(seg(t,7.6,8.2))),rx=72*tilt,ty=180*tilt;
+  F62.d.style.opacity=f0;const vis=Math.max(1-seg(t,3.8,4.4),seg(t,7,7.6)*(1-seg(t,10,10.6)));   // planta, linha e letra somem quando o corte fica parado
+  F61.d.style.opacity=lerp(1,.35,tilt)*vis;
   [F61,F62].forEach(f=>f.d.style.transform=(rx||rz)?tf(rz,rx,ty):'none');
-  const kA=io(seg(t,1.2,2));
-  const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),460],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?1-seg(t,7.2,7.6):0);
-    const ta=pj([1316,468],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,1.8,2.1)*(1-seg(t,7.2,7.6)));
-  const rA=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7)));FA.d.style.opacity=rA>0?1:0;rise(FA,BOXA,CFG.chaoA,rA,[1000,640],554);
-  const rB=io(seg(t,9.4,10.6));FB.d.style.opacity=rB>0?1:0;rise(FB,BOXB,CFG.chaoB,rB,[1000,640],396);
-  // 12.2 simetria
-  const[ex,ey0]=FB.at(CFG.eixoB,.3),[,ey1]=FB.at(CFG.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);ax.setAttribute('opacity',seg(t,10.4,10.8));
-  // 12.3 setas de água e de ar
+  const rB=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7))),bk=t>=11;
+  FB.d.style.opacity=bk?seg(t,11,11.6):(rB>0?1:0);rise(FB,BOXB,CFG.chaoB,bk?1:rB,[1000,640],396);
+  const[ex,ey0]=FB.at(CFG.eixoB,.3),[,ey1]=FB.at(CFG.eixoB,.95);ax.setAttribute('x1',ex);ax.setAttribute('x2',ex);ax.setAttribute('y1',ey0);ax.setAttribute('y2',ey1);
+  ax.setAttribute('opacity',seg(t,4.4,4.8)*(1-seg(t,6,6.3))+seg(t,11.6,12));
+  // 12.2 a planta volta, linha A; o Corte A (longitudinal) sobe
+  const kA=io(seg(t,8.2,8.9));
+  const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),460],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?vis:0);
+  const ta=pj([1316,468],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,8.8,9.1)*vis);
+  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1-seg(t,11,11.6):0;rise(FA,BOXA,CFG.chaoA,rA,[1000,640],554);
+  // 12.3 volta o Corte B, com eixo e setas de água e de ar (é onde o bloco 13 começa)
   AG.set(CFG.agua.map(q=>FB.at(...q)),io(seg(t,11.6,13.2)));AR.set(CFG.ar.map(q=>FB.at(...q)),io(seg(t,13.8,14.8)));
   c2.setAttribute('opacity',seg(t,14,14.5));
  }});
