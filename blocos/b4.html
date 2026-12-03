@@ -212,7 +212,7 @@ const tags=CATS.map(c=>{const d=document.createElement('div');d.className='tag';
   const AN={ensino:'ensino_b',pesquisa:'ensino_a',administracao:'pesquisa',feira:'convivencia',comercio:'restaurante',convivencia:'auditorio'};const [x,y]=D2S(...META.sec[AN[c]]);d.style.left=x+'px';d.style.top=y+'px';$('tags').appendChild(d);return d});
 // ênfase por período (sem horários inventados: só manhã, tarde, fim do dia); ninguém some por completo
 const EMP={ensino:[1,.6,.22],pesquisa:[1,.6,.22],administracao:[1,.8,.22],feira:[.35,1,1],comercio:[.25,1,1],convivencia:[.55,1,1]};
-const PT=[32.4,34.8,37.0,39.3];                 // manhã | tarde | fim do dia | todos juntos
+const PT=[32.4,34.0,35.47,37.0];                // manhã | tarde | fim do dia | todos juntos (trajetória do sol 1,5× mais rápida)
 const wt=(c,t)=>{const e=EMP[c];if(t<PT[0])return 1;
   const K=[[PT[0],1],[PT[0]+.6,e[0]],[PT[1]-.4,e[0]],[PT[1]+.5,e[1]],[PT[2]-.4,e[1]],[PT[2]+.5,e[2]],[PT[3]-.2,e[2]],[PT[3]+.8,1]];
   for(let i=0;i<K.length-1;i++)if(t<K[i+1][0])return lerp(K[i][1],K[i+1][1],sm(seg(t,K[i][0],K[i+1][0])));return 1};
