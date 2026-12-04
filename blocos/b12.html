@@ -24,7 +24,7 @@
 const CFG=CENA.CORTE;
 const {C,el,tx,seg,io,lerp}=GH,$=GH.$,S=CENA,ov=$('ov'),pg=$('pg');
 // planta do térreo na posição do bloco 11; último quadro do 11 = zoom na circulação oeste dentro da janela WIN, com o diagrama grande
-const T11={F61:[286,-10,1055.4,1000],F62:[366.63,153.57,866.43,643.82],COR:{c:[1020,729.8],s:2.2,r:[1187,1376,1595,1429]},ALVO:[1000,430],WIN:[50,220,610,700],DC:[680,130,860,715]};
+const T11={F61:[286,-10,1055.4,1000],F62:[366.63,153.57,866.43,643.82],COR:{c:[1020,729.8],s:2.2,r:[1187,1376,1595,1429]},ALVO:[1000,430],WIN:[50,220,610,700],DC:[680,102.5,860,715]};
 const F61=GH.fig(T11.F61,'img/fig61.webp','Fig. 61 · Planta do térreo'),F62=GH.fig(T11.F62,'img/fig62.webp','Fig. 62 · Setorização');
 const DC=GH.fig(T11.DC,'img/insolacao_oeste.webp','Diagrama da circulação oeste');DC.d.style.opacity=1;
 // cortes: chão do Corte B em y = 640 (é onde o bloco 13 começa)
@@ -60,6 +60,11 @@ const LB=[[O[0],O[1]-298.6],[O[0],O[1]+298.6]],lB=el('path',{stroke:C.m,'stroke-
 const rise=(F,box,chao,k,c0,len)=>{const ox=box[2]/2,oy=chao*box[3];F.d.style.transformOrigin=`${ox}px ${oy}px`;
   const cx=box[0]+ox,s=lerp(len/box[2],1,k);F.d.style.transform=`translate(${lerp(c0[0]-cx,0,k)}px,${lerp(c0[1]-640,0,k)}px) scale(${s},${k})`};
 const D=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+// escala gráfica no mesmo desenho da implantação (0 · 5 · 15 m), no palco, embaixo de cada corte; m = px do palco por metro
+const ESC=(x,y,m)=>{const g=el('g',{opacity:0},ov),F='#002E27',X=[0,5,15].map(v=>x+v*m),st="font:400 14px 'Inter Tight',sans-serif";
+  el('polyline',{points:`${X[0]},${y} ${X[0]},${y+9} ${X[1]},${y+9} ${X[1]},${y} ${X[2]},${y} ${X[2]},${y+9}`,fill:'none',stroke:F,'stroke-width':1.5,'stroke-linejoin':'miter'},g);
+  [0,5,15].forEach((v,i)=>tx(g,X[i],y+28,v,{'text-anchor':'middle',fill:F,style:st}));tx(g,X[2]+12,y+9,'m',{fill:F,style:st});return g};
+const EB=ESC(118,674,34.95*1400/3200),EA=ESC(66,640,34.35*1500/3200);
 GH.run({stops:[6,11],
  titles:[[0,'Planta do térreo','O térreo'],[.5,'Cortes B e A','Os cortes']],
  narr:['O corte transversal mostra a simetria em relação ao eixo central e os beirais de quatro metros que protegem as fachadas.',
@@ -75,13 +80,13 @@ GH.run({stops:[6,11],
   const lp=Z(FX((K.r[0]+K.r[2])/2,K.r[3]));LC.setAttribute('x',lp[0].toFixed(1));LC.setAttribute('y',(lp[1]+30).toFixed(1));
   // a animação da planta é a original (linha horizontal primeiro, depois a planta gira); só os cortes trocam: sobe o B, depois o A
   const rB=io(seg(t,2.8,4.4))*(1-io(seg(t,6.2,7)));
-  FB.d.style.opacity=rB>0?1:0;rise(FB,BOXB,CFG.chaoB,rB,[O[0],640],554*KS);
+  FB.d.style.opacity=rB>0?1:0;EB.setAttribute('opacity',seg(t,4.2,4.6)*(1-seg(t,6,6.3)));rise(FB,BOXB,CFG.chaoB,rB,[O[0],640],554*KS);
   // linha e letra na planta (só no primeiro corte); 12.2 a planta volta, gira, e o Corte A (longitudinal) sobe
   const kA=io(seg(t,1.2,2)),va=1-seg(t,3.8,4.4);
   const a0=pj(LA[0],rz,rx,ty),a1=pj([lerp(LA[0][0],LA[1][0],kA),O[1]],rz,rx,ty);lA.setAttribute('d',D([a0,a1]));lA.setAttribute('opacity',kA>0?va:0);
   const ta=pj([1234.3,486],rz,rx,ty);tA.setAttribute('x',ta[0]);tA.setAttribute('y',ta[1]);tA.setAttribute('opacity',seg(t,1.8,2.1)*va);
   const kB=io(seg(t,7.6,8.2)),b0=pj(LB[0],rz,rx,ty),b1=pj([O[0],lerp(LB[0][1],LB[1][1],kB)],rz,rx,ty);lB.setAttribute('d',D([b0,b1]));lB.setAttribute('opacity',kB>0?vis:0);
-  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1:0;rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],396*KS);
+  const rA=io(seg(t,9.4,10.6));FA.d.style.opacity=rA>0?1:0;EA.setAttribute('opacity',seg(t,10.4,10.8));rise(FA,BOXA,CFG.chaoA,rA,[O[0],640],396*KS);
  }});
 }
 </script>
