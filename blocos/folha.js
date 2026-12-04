@@ -44,7 +44,7 @@ F.C={tears:TEARS.map(Q=>rs(Q)),slits:SLITS.map(rs),arc3:ARC3.map(rs),arc4:ARC4.m
 const css=`#fl{position:absolute;inset:0;pointer-events:none}
 #fl img{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;will-change:transform,opacity}
 #fl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#crumb{position:absolute;left:72px;bottom:34px;display:flex;gap:14px;align-items:center;font:500 16px 'Inter Tight',sans-serif;color:#002E28;opacity:0}
+#crumb{position:absolute;left:72px;bottom:90px;display:flex;gap:14px;align-items:center;font:500 16px 'Inter Tight',sans-serif;color:#002E28;opacity:0}
 #crumb span{opacity:.32;transition:none}#crumb i{font-style:normal;opacity:.3}
 #crumb b{display:inline-block;color:#D4940A;font-weight:700;margin-right:7px}
 .flab{font:600 17px 'Inter Tight',sans-serif;paint-order:stroke;stroke:#F5F0E2;stroke-width:5px}
