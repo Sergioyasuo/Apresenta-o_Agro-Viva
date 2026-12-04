@@ -14,7 +14,7 @@ const CFG={
   fundos:[[.60,.368],[.557,.368]],                     // seta curta: acesso dos fundos pela praça agrícola
   nums:[[.171,.416],[.111,.215],[.125,.588],[.383,.314],[.29,.67],[.43,.65],[.565,.432],[.801,.432],[.414,.21]], // números da legenda na planta (1 a 9), posições da prancha A1
   pxm:1000/268.1,                                      // escala: px do palco por metro (Fig. 59 inteira = 268,1 m, como na prancha A1 em 1:500)
-  norte:[100,712,56],escala:[72,800],                  // norte (centro, tamanho) e início da escala gráfica no palco
+  norte:[336,761,56],escala:[72,754],                  // norte (centro, tamanho) e início da escala gráfica no palco
   nAng:[15,35.2],                                      // direção do norte da prancha A1 (ponta da barra no quadro 0–100)
   manchas:[ // [nome, cor, polígono] (não desenhadas; o bloco 9 usa o contorno do edifício)
     ['Edifício','#002E27',[[.235,.23],[.535,.23],[.535,.565],[.235,.565]]],
