@@ -51,11 +51,11 @@ const NS=el('g',{opacity:0},$('sv'));{const[nx,ny,ns]=CFG.norte,[ex,ey]=CFG.esca
   // norte minimalista da prancha A1: círculo fino e barra grossa do centro para o norte
   el('circle',{cx:nx,cy:ny,r:38*k,fill:'none',stroke:F,'stroke-width':1.2},NS);
   el('line',{x1:nx,y1:ny,x2:nx+(ax-50)*k,y2:ny+(ay-50)*k,stroke:F,'stroke-width':9*k},NS);
-  // escala gráfica da prancha A1: 0 · 5 · 10 · 25 · 50 m
-  const X=[0,5,10,25,50].map(v=>ex+v*m);
-  el('polyline',{points:'0,0 0,9 1,9 1,0 2,0 2,9 3,9 3,0 4,0 4,9'.split(' ').map(q=>{const[a,b]=q.split(',');return (X[a]).toFixed(1)+','+(ey+ +b)}).join(' '),fill:'none',stroke:F,'stroke-width':1.5,'stroke-linejoin':'miter'},NS);
-  [0,5,10,25,50].forEach((v,i)=>tx(NS,X[i],ey+28,v,{'text-anchor':'middle',fill:F,style:"font:400 14px 'Inter Tight',sans-serif"}));
-  tx(NS,X[4]+12,ey+9,'m',{fill:F,style:"font:400 14px 'Inter Tight',sans-serif"})}
+  // escala gráfica: 0 · 5 · 15 · 50 m
+  const SV=[0,5,15,50],X=SV.map(v=>ex+v*m);
+  el('polyline',{points:'0,0 0,9 1,9 1,0 2,0 2,9 3,9 3,0'.split(' ').map(q=>{const[a,b]=q.split(',');return (X[a]).toFixed(1)+','+(ey+ +b)}).join(' '),fill:'none',stroke:F,'stroke-width':1.5,'stroke-linejoin':'miter'},NS);
+  SV.forEach((v,i)=>tx(NS,X[i],ey+28,v,{'text-anchor':'middle',fill:F,style:"font:400 14px 'Inter Tight',sans-serif"}));
+  tx(NS,X[3]+12,ey+9,'m',{fill:F,style:"font:400 14px 'Inter Tight',sans-serif"})}
 // legenda
 const LEG=['Praça de chegada','Edifício multiuso','Fundo Social','Agro-Viva','Doca','Estacionamento','Praça agrícola','Bananal',"Caixa d'água"];
 LEG.forEach((n,i)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=i+1;d.append(b,n);$('leg').appendChild(d)});
